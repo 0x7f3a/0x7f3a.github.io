@@ -197,6 +197,186 @@
         border: 0;
       }
 
+      /* ── Dark-mode side rail: hex waterfall + system monitor ──────
+         Fixed to the right of the card; JS sizes/positions it from the
+         card's edge and hides it when there's no room (or in light mode). */
+      .rail {
+        display: none;
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%);
+        height: min(720px, calc(100vh - 4rem));
+        z-index: 0; /* above the grid/nodes, below the card (and its fullscreen terminal) */
+        flex-direction: column;
+        gap: 14px;
+        transition:
+          left 0.25s ease,
+          width 0.25s ease;
+        font-family: "JetBrains Mono", monospace;
+        color: #c4c4d4;
+        user-select: none;
+      }
+      html[data-theme="dark"] .rail.on {
+        display: flex;
+      }
+      .rail-panel {
+        position: relative;
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 12px 14px 12px;
+        background: rgba(8, 10, 22, 0.7);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      }
+      .rail-panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--gold), #e8c98e, var(--gold));
+      }
+      .rail-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #c4c4d4;
+      }
+      .rail-head b {
+        font-weight: 500;
+        color: var(--gold);
+      }
+      .rail-head i {
+        font-style: normal;
+        color: #8c8ca2;
+      }
+      .rail-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin-right: 7px;
+        border-radius: 50%;
+        background: var(--gold);
+        box-shadow: 0 0 8px var(--gold);
+        animation: railBlink 1.6s ease-in-out infinite;
+      }
+      @keyframes railBlink {
+        50% {
+          opacity: 0.25;
+        }
+      }
+      /* hex waterfall */
+      .hex-wrap {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        border: 1px solid rgba(200, 169, 110, 0.18);
+        background: rgba(4, 5, 12, 0.55);
+        cursor: crosshair;
+        overflow: hidden;
+      }
+      .hex-wrap canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .hex-dec {
+        margin-top: 8px;
+        min-height: 34px;
+        font-size: 10.5px;
+        line-height: 1.55;
+        color: #8c8ca2;
+        word-break: break-all;
+      }
+      .hex-dec .hx {
+        color: var(--gold);
+      }
+      .hex-dec .tx {
+        color: #f3dca0;
+        letter-spacing: 0.06em;
+      }
+      /* system monitor */
+      .mon {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .mon-row {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .mon-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #c4c4d4;
+      }
+      .mon-top .val {
+        font-size: 15px;
+        letter-spacing: 0;
+        color: #f3dca0;
+        font-variant-numeric: tabular-nums;
+      }
+      .mon-top .val small {
+        font-size: 10px;
+        color: #8c8ca2;
+      }
+      .mon-gr {
+        position: relative;
+        flex: 1;
+        min-height: 18px;
+        margin: 3px 0 2px;
+        cursor: crosshair;
+      }
+      .mon-gr canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .mon-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 9.5px;
+        color: #8c8ca2;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .cores {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 10px;
+        margin-left: 8px;
+      }
+      .cores span {
+        width: 3px;
+        height: 2px;
+        background: var(--gold);
+        opacity: 0.8;
+        transition: height 0.4s ease;
+      }
+
       .brand {
         margin-bottom: 2rem;
         padding-right: 140px;
@@ -7549,6 +7729,306 @@ sh-4.2# /tmp/defend.sh
         document.addEventListener("keydown", finish);
         document.addEventListener("click", finish);
         next();
+      })();
+    </script>
+    <!-- Dark-mode side rail: hex waterfall + fake system monitor (purely decorative) -->
+    <aside class="rail" id="rail" aria-hidden="true">
+      <section class="rail-panel">
+        <div class="rail-head"><span><span class="rail-dot"></span><b>hex.stream</b></span><i>0x7f3a</i></div>
+        <div class="hex-wrap" id="hexWrap"><canvas id="hexCv"></canvas></div>
+        <div class="hex-dec" id="hexDec">hover to decode</div>
+      </section>
+      <section class="rail-panel">
+        <div class="rail-head"><span><span class="rail-dot"></span><b>sys.monitor</b></span><i>antarctic-node</i></div>
+        <div class="mon">
+          <div class="mon-row" data-m="cpu">
+            <div class="mon-top"><span>CPU<span class="cores" id="cores"></span></span><span class="val" id="v-cpu">0<small>%</small></span></div>
+            <div class="mon-gr"><canvas></canvas></div>
+            <div class="mon-meta"><span id="m-cpu1">8C / 16T</span><span id="m-cpu2"></span></div>
+          </div>
+          <div class="mon-row" data-m="gpu">
+            <div class="mon-top"><span>GPU</span><span class="val" id="v-gpu">0<small>%</small></span></div>
+            <div class="mon-gr"><canvas></canvas></div>
+            <div class="mon-meta"><span id="m-gpu1"></span><span id="m-gpu2"></span></div>
+          </div>
+          <div class="mon-row" data-m="ram">
+            <div class="mon-top"><span>RAM</span><span class="val" id="v-ram">0<small>%</small></span></div>
+            <div class="mon-gr"><canvas></canvas></div>
+            <div class="mon-meta"><span id="m-ram1"></span><span id="m-ram2"></span></div>
+          </div>
+          <div class="mon-row" data-m="disk">
+            <div class="mon-top"><span>Disk</span><span class="val" id="v-disk">0<small> MB/s</small></span></div>
+            <div class="mon-gr"><canvas></canvas></div>
+            <div class="mon-meta"><span id="m-disk1"></span><span id="m-disk2"></span></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+    <script>
+      /* ════════ DARK-MODE RAIL: hex waterfall + fake system monitor ════════ */
+      (function rail() {
+        const root = document.documentElement;
+        const rail = document.getElementById("rail");
+        const card = document.querySelector(".card");
+        if (!rail || !card) return;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const GOLD = "200,169,110";
+        const MONO = '"JetBrains Mono", monospace';
+        let visible = false;
+
+        /* ── placement: sit in the gap to the right of the card, hide if too narrow ── */
+        function place() {
+          const dark = root.getAttribute("data-theme") === "dark";
+          const r = card.getBoundingClientRect();
+          const left = r.right + 28;
+          const w = Math.min(320, window.innerWidth - left - 28);
+          const ok = dark && w >= 230;
+          if (ok) {
+            rail.style.left = left + "px";
+            rail.style.width = w + "px";
+          }
+          rail.classList.toggle("on", ok);
+          visible = ok;
+        }
+        place();
+        window.addEventListener("resize", place);
+        if (window.ResizeObserver) new ResizeObserver(place).observe(card);
+        new MutationObserver(place).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+        card.addEventListener("transitionend", place);
+
+        /* ── canvas helper (DPR-aware, resizes with its box) ── */
+        function fit(cv, cb) {
+          const box = cv.parentElement;
+          function size() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = box.clientWidth, h = box.clientHeight;
+            if (!w || !h) return;
+            cv.width = Math.round(w * dpr);
+            cv.height = Math.round(h * dpr);
+            const g = cv.getContext("2d");
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            cb && cb(w, h);
+          }
+          size();
+          if (window.ResizeObserver) new ResizeObserver(size).observe(box);
+          return cv.getContext("2d");
+        }
+
+        /* ═════════ HEX WATERFALL ═════════ */
+        const hexCv = document.getElementById("hexCv");
+        const hexDec = document.getElementById("hexDec");
+        const PHRASES = [
+          "0x7f3a", "pwn_and_privesc", "get_root", "try_harder", "red_team",
+          "king_of_the_hill", "sudo -l", "insmod rk_koth.ko", "uid=0(root)", "hunt_the_flag",
+        ];
+        const CW = 25, RH = 15;
+        let HW = 0, HH = 0, cols = [];
+        const hex2 = (b) => b.toString(16).padStart(2, "0");
+        const rnd = (a, b) => a + Math.random() * (b - a);
+
+        function makeCol(initial) {
+          const word = Math.random() < 0.34;
+          let data;
+          if (word) {
+            const p = PHRASES[(Math.random() * PHRASES.length) | 0] + "  ";
+            data = Array.from(p).map((c) => c.charCodeAt(0));
+          } else {
+            data = Array.from({ length: 48 }, () => (Math.random() * 256) | 0);
+          }
+          const rows = Math.ceil(HH / RH);
+          return {
+            word, data,
+            head: initial ? rnd(-4, rows + 6) : rnd(-rows * 0.6, -2),
+            sp: rnd(2.6, 8.5),
+            len: word ? Math.min(data.length, 14) + 4 : (rnd(9, 20) | 0),
+            k: (Math.random() * 999) | 0,
+            last: 0,
+          };
+        }
+        const hctx = fit(hexCv, (w, h) => {
+          HW = w; HH = h;
+          const n = Math.max(1, Math.floor(w / CW));
+          cols = Array.from({ length: n }, () => makeCol(true));
+        });
+
+        let mx = -1, my = -1, decKey = "";
+        const wrap = document.getElementById("hexWrap");
+        wrap.addEventListener("mousemove", (e) => {
+          const b = wrap.getBoundingClientRect();
+          mx = e.clientX - b.left; my = e.clientY - b.top;
+        });
+        wrap.addEventListener("mouseleave", () => { mx = my = -1; });
+
+        function drawHex(dt) {
+          hctx.clearRect(0, 0, HW, HH);
+          hctx.font = "11px " + MONO;
+          hctx.textBaseline = "alphabetic";
+          const pad = (HW - cols.length * CW) / 2;
+          const hc = mx >= 0 ? Math.floor((mx - pad) / CW) : -9;
+          let decBytes = null;
+
+          if (mx >= 0) { // soft glow under the cursor
+            const g = hctx.createRadialGradient(mx, my, 0, mx, my, 62);
+            g.addColorStop(0, "rgba(" + GOLD + ",0.20)");
+            g.addColorStop(1, "rgba(" + GOLD + ",0)");
+            hctx.fillStyle = g;
+            hctx.fillRect(mx - 62, my - 62, 124, 124);
+          }
+          cols.forEach((c, ci) => {
+            c.head += c.sp * dt;
+            const hi = Math.floor(c.head);
+            if (hi > c.last) { // trail bytes shift down with the head
+              c.k += hi - c.last; c.last = hi;
+              if (!c.word && Math.random() < 0.5) c.data[(Math.random() * c.data.length) | 0] = (Math.random() * 256) | 0;
+            }
+            if ((c.head - c.len) * RH > HH) { cols[ci] = makeCol(false); return; }
+            const x = pad + ci * CW + 2;
+            const near = Math.abs(ci - hc) <= 1;
+            const cells = [];
+            for (let i = 0; i < c.len; i++) {
+              const y = (c.head - i) * RH;
+              if (y < -RH || y > HH + RH) continue;
+              const idx = (((c.k - i) % c.data.length) + c.data.length) % c.data.length;
+              const byte = c.data[idx];
+              let a = Math.pow(1 - i / c.len, 1.6);
+              let lit = near && Math.abs(y - my) < RH * 2.6;
+              if (i === 0) hctx.fillStyle = "rgba(243,220,160,0.95)";
+              else if (lit) hctx.fillStyle = "rgba(243,220,160," + Math.min(1, a + 0.55) + ")";
+              else hctx.fillStyle = "rgba(" + GOLD + "," + (a * (c.word ? 0.62 : 0.42)).toFixed(3) + ")";
+              hctx.fillText(hex2(byte), x, y);
+              if (ci === hc && Math.abs(y - my) < RH * 4.2) cells.push({ y, byte });
+            }
+            if (ci === hc && cells.length) decBytes = cells.sort((p, q) => p.y - q.y).map((p) => p.byte);
+          });
+
+          // decode readout (only touch the DOM when it changes)
+          let key = "";
+          if (mx < 0) key = "idle";
+          else if (!decBytes) key = "none";
+          else key = decBytes.join(",");
+          if (key !== decKey) {
+            decKey = key;
+            if (key === "idle") hexDec.textContent = "hover to decode";
+            else if (key === "none") hexDec.textContent = "— no data under cursor —";
+            else {
+              const hx = decBytes.map(hex2).join(" ");
+              const tx = decBytes.map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : "·")).join("");
+              hexDec.innerHTML = "";
+              const l1 = document.createElement("div"); l1.className = "hx"; l1.textContent = hx;
+              const l2 = document.createElement("div"); l2.className = "tx"; l2.textContent = "\u25B8 " + tx;
+              hexDec.append(l1, l2);
+            }
+          }
+        }
+
+        /* ═════════ SYSTEM MONITOR (fake data) ═════════ */
+        const N = 56, TICK = 900;
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        const mk = (v) => Array.from({ length: N }, () => v);
+        const M = {
+          cpu: { s: [mk(22)], max: 100, col: ["200,169,110"], v: 22, tgt: 30 },
+          gpu: { s: [mk(14)], max: 100, col: ["232,201,142"], v: 14, tgt: 20 },
+          ram: { s: [mk(46)], max: 100, col: ["143,184,216"], v: 46 },
+          disk: { s: [mk(20), mk(6)], max: 520, col: ["200,169,110", "143,184,216"], r: 20, w: 6 },
+        };
+        const $ = (id) => document.getElementById(id);
+        const coresEl = $("cores");
+        const cores = Array.from({ length: 8 }, () => coresEl.appendChild(document.createElement("span")));
+
+        function step() {
+          const c = M.cpu;
+          if (Math.random() < 0.08) c.tgt = Math.random() < 0.18 ? rnd(78, 96) : rnd(14, 62);
+          c.v = clamp(c.v + (c.tgt - c.v) * 0.28 + rnd(-4, 4), 3, 98);
+          const g = M.gpu;
+          if (Math.random() < 0.05) g.tgt = rnd(6, 58);
+          g.v = clamp(g.v + (g.tgt - g.v) * 0.2 + rnd(-3, 3), 2, 99);
+          const r = M.ram;
+          r.v = clamp(r.v + rnd(-0.9, 1.0) + (46 - r.v) * 0.02, 34, 71);
+          const d = M.disk;
+          if (Math.random() < 0.12) d.r = rnd(180, 500); else d.r = Math.max(4, d.r * 0.55 + rnd(0, 14));
+          if (Math.random() < 0.09) d.w = rnd(90, 360); else d.w = Math.max(2, d.w * 0.55 + rnd(0, 8));
+          M.cpu.s[0].push(c.v); M.gpu.s[0].push(g.v); M.ram.s[0].push(r.v);
+          M.disk.s[0].push(d.r); M.disk.s[1].push(d.w);
+          Object.values(M).forEach((m) => m.s.forEach((a) => a.shift()));
+
+          // readouts
+          const set = (id, v) => { const e = $(id); if (e && !e.dataset.peek) e.innerHTML = v; };
+          set("v-cpu", c.v.toFixed(0) + "<small>%</small>");
+          set("v-gpu", g.v.toFixed(0) + "<small>%</small>");
+          set("v-ram", r.v.toFixed(0) + "<small>%</small>");
+          set("v-disk", (d.r + d.w).toFixed(0) + "<small> MB/s</small>");
+          $("m-cpu1").textContent = "8C / 16T \u00B7 " + (2.6 + c.v / 100 * 2.4).toFixed(1) + " GHz";
+          $("m-cpu2").textContent = (38 + c.v * 0.42 + rnd(-1, 1)).toFixed(0) + "\u00B0C";
+          $("m-gpu1").textContent = "VRAM " + (1.2 + g.v / 100 * 5.4).toFixed(1) + " / 8.0 GB";
+          $("m-gpu2").textContent = (34 + g.v * 0.5 + rnd(-1, 1)).toFixed(0) + "\u00B0C \u00B7 " + (60 + g.v * 1.4).toFixed(0) + " W";
+          $("m-ram1").textContent = (r.v / 100 * 16).toFixed(1) + " / 16.0 GB";
+          $("m-ram2").textContent = "swap " + (0.1 + r.v / 100 * 0.3).toFixed(1) + " GB";
+          $("m-disk1").textContent = "R " + d.r.toFixed(0) + "  W " + d.w.toFixed(0) + " MB/s";
+          $("m-disk2").textContent = "nvme0n1 \u00B7 62%";
+          cores.forEach((e) => (e.style.height = clamp(c.v * (0.4 + Math.random() * 1.2) / 100 * 10, 1.5, 10) + "px"));
+        }
+        for (let i = 0; i < N; i++) step(); // pre-fill history
+        $("m-disk2").textContent = "nvme0n1 \u00B7 62%";
+
+        const graphs = Array.from(rail.querySelectorAll(".mon-row")).map((row) => {
+          const cv = row.querySelector("canvas");
+          const gr = { key: row.dataset.m, w: 0, h: 0, hx: -1 };
+          gr.ctx = fit(cv, (w, h) => { gr.w = w; gr.h = h; });
+          const box = cv.parentElement;
+          box.addEventListener("mousemove", (e) => { gr.hx = e.clientX - box.getBoundingClientRect().left; peek(gr); });
+          box.addEventListener("mouseleave", () => { gr.hx = -1; const v = $("v-" + gr.key); delete v.dataset.peek; });
+          return gr;
+        });
+        function peek(gr) { // hovering a graph shows the value at that point in time
+          const m = M[gr.key], dx = gr.w / (N - 2);
+          const i = clamp(Math.round(gr.hx / dx + 0.0), 0, N - 2);
+          const v = m.s.reduce((t, a) => t + a[i], 0);
+          const e = $("v-" + gr.key); e.dataset.peek = "1";
+          e.innerHTML = v.toFixed(0) + "<small>" + (gr.key === "disk" ? " MB/s" : "%") + "</small>";
+        }
+
+        function drawGraph(gr, frac) {
+          const g = gr.ctx, w = gr.w, h = gr.h, m = M[gr.key];
+          if (!w || !h) return;
+          g.clearRect(0, 0, w, h);
+          g.strokeStyle = "rgba(" + GOLD + ",0.10)"; g.lineWidth = 1;
+          for (let q = 1; q < 4; q++) { const y = Math.round((h * q) / 4) + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+          const dx = w / (N - 2), off = -frac * dx;
+          m.s.forEach((arr, si) => {
+            const col = m.col[si];
+            const px = (i) => off + i * dx, py = (v) => h - 2 - clamp(v / m.max, 0, 1) * (h - 5);
+            g.beginPath(); g.moveTo(px(0), py(arr[0]));
+            for (let i = 1; i < N; i++) {
+              const x0 = px(i - 1), y0 = py(arr[i - 1]), x1 = px(i), y1 = py(arr[i]);
+              g.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2);
+            }
+            g.lineTo(px(N - 1), py(arr[N - 1]));
+            g.strokeStyle = "rgba(" + col + ",0.95)"; g.lineWidth = 1.3; g.stroke();
+            if (si === 0) { // soft area fill under the primary series
+              g.lineTo(px(N - 1), h); g.lineTo(px(0), h); g.closePath();
+              const gd = g.createLinearGradient(0, 0, 0, h);
+              gd.addColorStop(0, "rgba(" + col + ",0.28)"); gd.addColorStop(1, "rgba(" + col + ",0)");
+              g.fillStyle = gd; g.fill();
+            }
+          });
+          if (gr.hx >= 0) { // crosshair
+            g.strokeStyle = "rgba(243,220,160,0.55)"; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(Math.round(gr.hx) + 0.5, 0); g.lineTo(Math.round(gr.hx) + 0.5, h); g.stroke();
+          }
+        }
+
+        /* ── main loop ── */
+        let last = performance.now(), lastTick = last;
+        function frame(now) {
+          requestAnimationFrame(frame);
+          const dt = Math.min(0.05, (now - last) / 1000); last = now;
+          if (!visible || document.hidden) return;
+          if (now - lastTick >= TICK) { step(); lastTick = now; }
+          const frac = reduce ? 0 : clamp((now - lastTick) / TICK, 0, 1);
+          drawHex(reduce ? 0 : dt);
+          graphs.forEach((gr) => drawGraph(gr, frac));
+        }
+        requestAnimationFrame(frame);
       })();
     </script>
   </body>
