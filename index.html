@@ -8031,5 +8031,161 @@ sh-4.2# /tmp/defend.sh
         requestAnimationFrame(frame);
       })();
     </script>
+<!-- ═════ CUSTOM CURSOR: gold moon + lagging ring, torii on links, block caret on text ═════
+     Paste this whole file right before </body> (after the last </script>). Nothing else changes. -->
+<style>
+  :root { --c-ring: #a8883f; --c-hi: #d9b968; --c-lo: #8a6c2f; }
+  html[data-theme="dark"] { --c-ring: var(--gold); --c-hi: #f6e3b0; --c-lo: #b8933f; }
+
+  /* hide the system cursor only after the first real mouse move, and only on mouse devices */
+  @media (hover: hover) and (pointer: fine) {
+    html.has-cursor,
+    html.has-cursor * { cursor: none !important; }
+  }
+
+  #c-dot, #c-ring, #c-block {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 2147483647; /* above the boot screen (9999) and fullscreen PenguinOS (100) */
+    opacity: 0;
+    will-change: transform;
+    transition: opacity 0.2s;
+  }
+
+  /* the moon */
+  #c-dot {
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff3c4, #e6c068 60%, #b8893a);
+    box-shadow: 0 0 12px 3px rgba(230, 192, 104, 0.5);
+  }
+  html:not([data-theme="dark"]) #c-dot {
+    box-shadow: 0 0 0 1px rgba(14, 14, 15, 0.3), 0 0 10px 2px rgba(200, 169, 110, 0.45);
+  }
+
+  /* ring that morphs into a torii gate over anything clickable */
+  #c-ring { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+  #c-ring i {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--c-ring);
+    border-radius: 50%;
+    opacity: 0.75;
+    transition: transform 0.25s, opacity 0.25s;
+  }
+  #c-ring svg {
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    width: 44px;
+    height: 44px;
+    overflow: visible;
+    opacity: 0;
+    transform: translateY(3px) scale(0.7);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+  }
+  html[data-theme="dark"] #c-ring svg {
+    filter: drop-shadow(0 0 5px rgba(200, 169, 110, 0.4)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+  }
+  #c-ring .t-hi { stop-color: var(--c-hi); }
+  #c-ring .t-lo { stop-color: var(--c-lo); }
+  .has-cursor #c-dot, .has-cursor #c-ring { opacity: 1; }
+  .c-link #c-ring i { opacity: 0.22; transform: scale(1.12); }
+  .c-link #c-ring svg { opacity: 1; transform: none; }
+  .c-down #c-ring i { transform: scale(0.8); }
+  .c-down #c-ring svg { transform: scale(0.92); }
+
+  /* terminal-style block caret over text areas (terminal, writeup logs, inputs) */
+  #c-block { width: 8px; height: 16px; margin: -8px 0 0 -2px; background: var(--c-ring); }
+  .c-text #c-dot, .c-text #c-ring { opacity: 0; }
+  .c-text #c-block { opacity: 1; animation: cblink 1s steps(2) infinite; }
+  @keyframes cblink { 50% { opacity: 0.15; } }
+
+  .c-hide #c-dot, .c-hide #c-ring, .c-hide #c-block { opacity: 0 !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c-text #c-block { animation: none; }
+  }
+</style>
+
+<script>
+  (function customCursor() {
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return; // skip touch devices
+
+    const root = document.documentElement;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mk = (id, html) => {
+      const e = document.createElement("div");
+      e.id = id;
+      e.setAttribute("aria-hidden", "true");
+      if (html) e.innerHTML = html;
+      document.body.appendChild(e);
+      return e;
+    };
+
+    const dot = mk("c-dot");
+    const ring = mk(
+      "c-ring",
+      '<i></i><svg viewBox="0 0 48 48">' +
+        '<defs><linearGradient id="c-tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="t-hi"/><stop offset="1" class="t-lo"/></linearGradient></defs>' +
+        '<g fill="url(#c-tg)">' +
+        '<path d="M13.6 17 H16.8 L16.2 44 H11.8 Z"/>' +   /* left pillar, leaning in at the top */
+        '<path d="M34.4 17 H31.2 L31.8 44 H36.2 Z"/>' +   /* right pillar */
+        '<rect x="7.5" y="25" width="33" height="2.6" rx="0.6"/>' +   /* nuki: tie beam */
+        '<rect x="22" y="19.5" width="4" height="5.6" rx="0.5"/>' +   /* gakuzuka: plaque */
+        '<path d="M5.5 14.6 Q24 19.4 42.5 14.6 L42 17.4 Q24 22.2 6 17.4 Z"/>' +   /* shimaki */
+        '<path d="M1.5 9.5 Q24 16.5 46.5 9.5 L45.2 13.8 Q24 20.6 2.8 13.8 Z"/>' +  /* kasagi: upswept top beam */
+        '</g>' +
+        '<path d="M1.8 9.9 Q24 16.7 46.2 9.9" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/>' +
+        '</svg>'
+    );
+    const block = mk("c-block");
+
+    let mx = -100, my = -100, rx = -100, ry = -100;
+
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      mx = e.clientX;
+      my = e.clientY;
+      const t = "translate(" + mx + "px," + my + "px)";
+      dot.style.transform = t;
+      block.style.transform = t;
+      root.classList.add("has-cursor");
+    });
+
+    (function loop() {
+      requestAnimationFrame(loop);
+      if (document.hidden) return;
+      const k = reduce ? 1 : 0.16;
+      rx += (mx - rx) * k;
+      ry += (my - ry) * k;
+      ring.style.transform = "translate(" + rx.toFixed(2) + "px," + ry.toFixed(2) + "px)";
+    })();
+
+    /* things that should turn the ring into a torii (covers this site's custom controls) */
+    const LINK =
+      'a[href], button:not(:disabled), [role="button"], summary, label, select, [onclick],' +
+      ".orb-tile, .ap-node, .radar-hit, .radar-label, .avatar, .os-ico";
+    /* things that should show the block caret */
+    const TEXT = 'input, textarea, [contenteditable="true"], .sh, .wu-log';
+
+    document.addEventListener("mouseover", (e) => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      const link = !!t.closest(LINK);
+      root.classList.toggle("c-link", link);
+      root.classList.toggle("c-text", !link && !!t.closest(TEXT));
+    });
+    document.addEventListener("mousedown", () => root.classList.add("c-down"));
+    document.addEventListener("mouseup", () => root.classList.remove("c-down"));
+    root.addEventListener("mouseleave", () => root.classList.add("c-hide"));
+    root.addEventListener("mouseenter", () => root.classList.remove("c-hide"));
+  })();
+</script>
   </body>
 </html>
