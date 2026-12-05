@@ -8031,8 +8031,7 @@ sh-4.2# /tmp/defend.sh
         requestAnimationFrame(frame);
       })();
     </script>
-<!-- ═════ CUSTOM CURSOR: gold moon + lagging ring, torii on links, block caret on text ═════
-     Paste this whole file right before </body> (after the last </script>). Nothing else changes. -->
+<!-- ═════ CUSTOM CURSOR: gold moon + lagging ring; a thin-line torii draws itself around the moon on anything clickable ═════ -->
 <style>
   :root { --c-ring: #a8883f; --c-hi: #d9b968; --c-lo: #8a6c2f; }
   html[data-theme="dark"] { --c-ring: var(--gold); --c-hi: #f6e3b0; --c-lo: #b8933f; }
@@ -8054,20 +8053,24 @@ sh-4.2# /tmp/defend.sh
     transition: opacity 0.2s;
   }
 
-  /* the moon */
-  #c-dot {
+  /* #c-dot is a zero-size anchor sitting exactly on the pointer; the moon and the torii are both centred on it */
+  #c-dot { width: 0; height: 0; }
+  #c-dot b {
+    position: absolute;
+    left: -5px;
+    top: -5px;
     width: 10px;
     height: 10px;
-    margin: -5px 0 0 -5px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #fff3c4, #e6c068 60%, #b8893a);
     box-shadow: 0 0 12px 3px rgba(230, 192, 104, 0.5);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
   }
-  html:not([data-theme="dark"]) #c-dot {
+  html:not([data-theme="dark"]) #c-dot b {
     box-shadow: 0 0 0 1px rgba(14, 14, 15, 0.3), 0 0 10px 2px rgba(200, 169, 110, 0.45);
   }
 
-  /* ring that morphs into a torii gate over anything clickable */
+  /* the ring: just a quiet trailing halo; it dissolves outward when the torii appears */
   #c-ring { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
   #c-ring i {
     position: absolute;
@@ -8075,30 +8078,53 @@ sh-4.2# /tmp/defend.sh
     border: 1px solid var(--c-ring);
     border-radius: 50%;
     opacity: 0.75;
-    transition: transform 0.25s, opacity 0.25s;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
   }
-  #c-ring svg {
+
+  /* torii: one flat colour, thin strokes, drawn on like a brush stroke */
+  #c-dot svg {
     position: absolute;
-    left: -4px;
-    top: -4px;
-    width: 44px;
-    height: 44px;
+    left: -20px;
+    top: -20px;
+    width: 40px;
+    height: 40px;
     overflow: visible;
-    opacity: 0;
-    transform: translateY(3px) scale(0.7);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
-    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+    fill: none;
+    stroke: var(--c-ring);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: scale(0.9);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  html[data-theme="dark"] #c-ring svg {
-    filter: drop-shadow(0 0 5px rgba(200, 169, 110, 0.4)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+  html[data-theme="dark"] #c-dot svg { filter: drop-shadow(0 0 4px rgba(200, 169, 110, 0.35)); }
+  #c-dot svg path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.12s ease-in, stroke 0.2s, transform 0.2s;
   }
-  #c-ring .t-hi { stop-color: var(--c-hi); }
-  #c-ring .t-lo { stop-color: var(--c-lo); }
+  #c-dot .p  { stroke-width: 2.3; }   /* pillars */
+  #c-dot .k  { stroke-width: 2.8; }   /* kasagi, the top beam */
+  #c-dot .s  { stroke-width: 1.5; }   /* shimaki */
+  #c-dot .n  { stroke-width: 1.8; }   /* nuki */
+
   .has-cursor #c-dot, .has-cursor #c-ring { opacity: 1; }
-  .c-link #c-ring i { opacity: 0.22; transform: scale(1.12); }
-  .c-link #c-ring svg { opacity: 1; transform: none; }
-  .c-down #c-ring i { transform: scale(0.8); }
-  .c-down #c-ring svg { transform: scale(0.92); }
+
+  /* hover on a link: moon shrinks into the gate, ring drifts away, torii draws on (top beam first, then down) */
+  .c-link #c-dot b { transform: scale(0.6); box-shadow: 0 0 10px 3px rgba(230, 192, 104, 0.6); }
+  .c-link #c-dot svg { transform: none; }
+  .c-link #c-dot svg path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.38s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s, transform 0.2s; }
+  .c-link #c-dot .k { transition-delay: 0s; }
+  .c-link #c-dot .s { transition-delay: 0.06s; }
+  .c-link #c-dot .p { transition-delay: 0.1s; }
+  .c-link #c-dot .n { transition-delay: 0.18s; }
+  .c-link #c-ring i { opacity: 0; transform: scale(1.5); }
+
+  /* press: gate brightens, the top beam settles down, moon dims a touch */
+  .c-down #c-dot svg { stroke: var(--c-hi); transform: scale(0.92); }
+  .c-down #c-dot .k { transform: translateY(1px); }
+  .c-down #c-dot b { transform: scale(0.45); }
+  .c-down:not(.c-link) #c-dot b { transform: scale(0.8); }
+  .c-down:not(.c-link) #c-ring i { transform: scale(0.8); }
 
   /* terminal-style block caret over text areas (terminal, writeup logs, inputs) */
   #c-block { width: 8px; height: 16px; margin: -8px 0 0 -2px; background: var(--c-ring); }
@@ -8110,6 +8136,7 @@ sh-4.2# /tmp/defend.sh
 
   @media (prefers-reduced-motion: reduce) {
     .c-text #c-block { animation: none; }
+    #c-dot svg path, #c-dot b, #c-dot svg, #c-ring i { transition-duration: 0.01s !important; transition-delay: 0s !important; }
   }
 </style>
 
@@ -8128,22 +8155,19 @@ sh-4.2# /tmp/defend.sh
       return e;
     };
 
-    const dot = mk("c-dot");
-    const ring = mk(
-      "c-ring",
-      '<i></i><svg viewBox="0 0 48 48">' +
-        '<defs><linearGradient id="c-tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="t-hi"/><stop offset="1" class="t-lo"/></linearGradient></defs>' +
-        '<g fill="url(#c-tg)">' +
-        '<path d="M13.6 17 H16.8 L16.2 44 H11.8 Z"/>' +   /* left pillar, leaning in at the top */
-        '<path d="M34.4 17 H31.2 L31.8 44 H36.2 Z"/>' +   /* right pillar */
-        '<rect x="7.5" y="25" width="33" height="2.6" rx="0.6"/>' +   /* nuki: tie beam */
-        '<rect x="22" y="19.5" width="4" height="5.6" rx="0.5"/>' +   /* gakuzuka: plaque */
-        '<path d="M5.5 14.6 Q24 19.4 42.5 14.6 L42 17.4 Q24 22.2 6 17.4 Z"/>' +   /* shimaki */
-        '<path d="M1.5 9.5 Q24 16.5 46.5 9.5 L45.2 13.8 Q24 20.6 2.8 13.8 Z"/>' +  /* kasagi: upswept top beam */
-        '</g>' +
-        '<path d="M1.8 9.9 Q24 16.7 46.2 9.9" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/>' +
-        '</svg>'
+    /* torii, 48x48 box, pointer sits at (24,24): the moon hangs in the gap between shimaki and nuki */
+    const dot = mk(
+      "c-dot",
+      "<b></b>" +
+        '<svg viewBox="0 0 48 48">' +
+        '<path class="k" pathLength="1" d="M2.5 10.5 C4 14.5 14 16.8 24 16.8 C34 16.8 44 14.5 45.5 10.5"/>' +  /* kasagi: upswept top beam */
+        '<path class="s" pathLength="1" d="M8.5 19.5 H39.5"/>' +                    /* shimaki */
+        '<path class="p" pathLength="1" d="M14.2 19.5 L12.8 43"/>' +                /* left pillar, leaning in */
+        '<path class="p" pathLength="1" d="M33.8 19.5 L35.2 43"/>' +                /* right pillar */
+        '<path class="n" pathLength="1" d="M9.5 28.5 H38.5"/>' +                    /* nuki: tie beam, runs past the pillars */
+        "</svg>"
     );
+    const ring = mk("c-ring", "<i></i>");
     const block = mk("c-block");
 
     let mx = -100, my = -100, rx = -100, ry = -100;
@@ -8167,7 +8191,7 @@ sh-4.2# /tmp/defend.sh
       ring.style.transform = "translate(" + rx.toFixed(2) + "px," + ry.toFixed(2) + "px)";
     })();
 
-    /* things that should turn the ring into a torii (covers this site's custom controls) */
+    /* things that should turn the cursor into a torii (covers this site's custom controls) */
     const LINK =
       'a[href], button:not(:disabled), [role="button"], summary, label, select, [onclick],' +
       ".orb-tile, .ap-node, .radar-hit, .radar-label, .avatar, .os-ico";
@@ -8187,5 +8211,6 @@ sh-4.2# /tmp/defend.sh
     root.addEventListener("mouseenter", () => root.classList.remove("c-hide"));
   })();
 </script>
+
   </body>
 </html>
