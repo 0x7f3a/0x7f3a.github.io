@@ -2412,6 +2412,7 @@
         <a href="#timeline">timeline</a>
         <a href="#terminal">terminal</a>
         <a href="#attackpath">attack path</a>
+        <a href="#cursor">cursor settings</a>
       </nav>
 
       <div class="brand">
@@ -2752,6 +2753,36 @@
             role="dialog"
             aria-label="Stage details"
           ></div>
+        </div>
+        <button class="back" data-go="home">&lt; back to profile</button>
+      </section>
+
+      <!-- ───────── CURSOR SETTINGS ───────── -->
+      <section class="view" id="view-cursor" hidden>
+        <h2 class="view-title">Adjust cursor settings</h2>
+        <p class="view-sub">
+          Tune the torii cursor. Changes apply instantly and are saved on this
+          device.
+        </p>
+        <p class="cs-note" id="cs-note" hidden>
+          The custom cursor only runs with a mouse or trackpad, so there is
+          nothing to adjust on this device.
+        </p>
+        <div class="cs-body" id="cs-body">
+          <div class="cs-group" id="cs-sliders"></div>
+          <div class="cs-group">
+            <div class="cs-row">
+              <span class="cs-label">Colour</span>
+              <div class="cs-swatches" id="cs-swatches" role="group" aria-label="Cursor colour"></div>
+            </div>
+            <div class="cs-row" id="cs-toggles"></div>
+          </div>
+          <div class="cs-pad" aria-label="Cursor test area">
+            <span class="cs-pad-tag">test area</span>
+            <button type="button" class="cs-test">hover me</button>
+            <input class="cs-input" type="text" placeholder="type here" aria-label="Test text input" />
+          </div>
+          <button type="button" class="cs-reset" id="cs-reset">reset to defaults</button>
         </div>
         <button class="back" data-go="home">&lt; back to profile</button>
       </section>
@@ -4300,6 +4331,7 @@ sh-4.2# /tmp/defend.sh
         "timeline",
         "terminal",
         "attackpath",
+        "cursor",
       ];
       const TAGLINES = {
         home: "Access Log \u00B7 Public Profile",
@@ -4311,6 +4343,7 @@ sh-4.2# /tmp/defend.sh
         timeline: "Access Log \u00B7 Timeline",
         terminal: "Access Log \u00B7 Terminal",
         attackpath: "Access Log \u00B7 Attack Path",
+        cursor: "Access Log \u00B7 Cursor Settings",
       };
 
       function renderList(id, items, emptyMsg) {
@@ -8060,21 +8093,21 @@ sh-4.2# /tmp/defend.sh
   #c-dot { width: 0; height: 0; }
   #c-dot b {
     position: absolute;
-    left: -5px;
-    top: -5px;
-    width: 10px;
-    height: 10px;
+    left: calc(-5px * var(--c-scale, 1));
+    top: calc(-5px * var(--c-scale, 1));
+    width: calc(10px * var(--c-scale, 1));
+    height: calc(10px * var(--c-scale, 1));
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fff3c4, #e6c068 60%, #b8893a);
-    box-shadow: 0 0 12px 3px rgba(230, 192, 104, 0.5);
+    background: radial-gradient(circle at 35% 35%, var(--c-m1, #fff3c4), var(--c-m2, #e6c068) 60%, var(--c-m3, #b8893a));
+    box-shadow: 0 0 12px 3px rgba(var(--c-glow, 230, 192, 104), calc(0.5 * var(--c-gl, 1)));
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
   }
   html:not([data-theme="dark"]) #c-dot b {
-    box-shadow: 0 0 0 1px rgba(14, 14, 15, 0.3), 0 0 10px 2px rgba(200, 169, 110, 0.45);
+    box-shadow: 0 0 0 1px rgba(14, 14, 15, 0.3), 0 0 10px 2px rgba(var(--c-glow, 200, 169, 110), calc(0.45 * var(--c-gl, 1)));
   }
 
   /* the ring: just a quiet trailing halo; it dissolves outward when the torii appears */
-  #c-ring { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+  #c-ring { width: calc(36px * var(--c-scale, 1)); height: calc(36px * var(--c-scale, 1)); margin: calc(-18px * var(--c-scale, 1)) 0 0 calc(-18px * var(--c-scale, 1)); }
   #c-ring i {
     position: absolute;
     inset: 0;
@@ -8087,10 +8120,10 @@ sh-4.2# /tmp/defend.sh
   /* torii: one flat colour, thin strokes, drawn on like a brush stroke */
   #c-dot svg {
     position: absolute;
-    left: -20px;
-    top: -20px;
-    width: 40px;
-    height: 40px;
+    left: calc(-20px * var(--c-scale, 1));
+    top: calc(-20px * var(--c-scale, 1));
+    width: calc(40px * var(--c-scale, 1));
+    height: calc(40px * var(--c-scale, 1));
     overflow: visible;
     fill: none;
     stroke: var(--c-ring);
@@ -8099,7 +8132,7 @@ sh-4.2# /tmp/defend.sh
     transform: scale(0.9);
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  html[data-theme="dark"] #c-dot svg { filter: drop-shadow(0 0 4px rgba(200, 169, 110, 0.35)); }
+  html[data-theme="dark"] #c-dot svg { filter: drop-shadow(0 0 4px rgba(var(--c-glow, 200, 169, 110), calc(0.35 * var(--c-gl, 1)))); }
   #c-dot svg path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
@@ -8113,13 +8146,13 @@ sh-4.2# /tmp/defend.sh
   .has-cursor #c-dot, .has-cursor #c-ring { opacity: 1; }
 
   /* hover on a link: moon shrinks into the gate, ring drifts away, torii draws on (top beam first, then down) */
-  .c-link #c-dot b { transform: scale(0.6); box-shadow: 0 0 10px 3px rgba(230, 192, 104, 0.6); }
+  .c-link #c-dot b { transform: scale(0.6); box-shadow: 0 0 10px 3px rgba(var(--c-glow, 230, 192, 104), calc(0.6 * var(--c-gl, 1))); }
   .c-link #c-dot svg { transform: none; }
-  .c-link #c-dot svg path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.38s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s, transform 0.2s; }
+  .c-link #c-dot svg path { stroke-dashoffset: 0; transition: stroke-dashoffset calc(0.38s * var(--c-draw, 1)) cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s, transform 0.2s; }
   .c-link #c-dot .k { transition-delay: 0s; }
-  .c-link #c-dot .s { transition-delay: 0.06s; }
-  .c-link #c-dot .p { transition-delay: 0.1s; }
-  .c-link #c-dot .n { transition-delay: 0.18s; }
+  .c-link #c-dot .s { transition-delay: calc(0.06s * var(--c-draw, 1)); }
+  .c-link #c-dot .p { transition-delay: calc(0.1s * var(--c-draw, 1)); }
+  .c-link #c-dot .n { transition-delay: calc(0.18s * var(--c-draw, 1)); }
   .c-link #c-ring i { opacity: 0; transform: scale(1.5); }
 
   /* press: gate brightens, the top beam settles down, moon dims a touch */
@@ -8136,6 +8169,37 @@ sh-4.2# /tmp/defend.sh
   @keyframes cblink { 50% { opacity: 0.15; } }
 
   .c-hide #c-dot, .c-hide #c-ring, .c-hide #c-block { opacity: 0 !important; }
+
+
+  .c-noring #c-ring { display: none; }
+
+  /* ── cursor settings panel ── */
+  .cs-note { font-size: 13px; color: var(--ink-muted); border: 1px dashed var(--border); padding: 12px 14px; margin-bottom: 1rem; }
+  .cs-body { display: flex; flex-direction: column; gap: 1.4rem; }
+  .cs-body.off { opacity: 0.4; pointer-events: none; }
+  .cs-group { display: flex; flex-direction: column; gap: 1.1rem; }
+  .cs-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .cs-label { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--ink); letter-spacing: 0.02em; }
+  .cs-label small { display: block; margin-top: 2px; font-family: "DM Sans", sans-serif; font-size: 12px; color: var(--ink-faint); letter-spacing: 0; }
+  .cs-val { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--gold); }
+  .cs-slider { display: flex; flex-direction: column; gap: 8px; }
+  .cs-slider-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .cs-slider input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; background: transparent; }
+  .cs-slider input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--border); border-radius: 2px; }
+  .cs-slider input[type="range"]::-moz-range-track { height: 2px; background: var(--border); border-radius: 2px; }
+  .cs-slider input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; background: var(--gold); border: none; border-radius: 50%; }
+  .cs-slider input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; background: var(--gold); border: none; border-radius: 50%; }
+  .cs-slider input[type="range"]:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+  .cs-swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cs-swatch { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border); padding: 0; background: var(--sw); position: relative; }
+  .cs-swatch.on::after { content: ""; position: absolute; inset: -5px; border: 1px solid var(--gold); border-radius: 50%; }
+  .cs-pad { position: relative; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 2.2rem 1.2rem 1.2rem; border: 1px dashed var(--border); background: var(--surface-alt); }
+  .cs-pad-tag { position: absolute; top: 8px; left: 12px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+  .cs-test { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 16px; }
+  .cs-input { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; min-width: 0; flex: 1 1 140px; }
+  .cs-input:focus { outline: 1px solid var(--gold); }
+  .cs-reset { align-self: flex-start; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--ink-muted); background: none; border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 14px; }
+  .cs-reset:hover { color: var(--ink); border-color: var(--ink-faint); }
 
   @media (prefers-reduced-motion: reduce) {
     .c-text #c-block { animation: none; }
@@ -8173,6 +8237,54 @@ sh-4.2# /tmp/defend.sh
     const ring = mk("c-ring", "<i></i>");
     const block = mk("c-block");
 
+    /* ── user settings (edited on the #cursor page, saved in localStorage) ── */
+    const DEFAULTS = { follow: 1, size: 1, draw: 1, glow: 1, color: "gold", ring: true, torii: true, caret: true };
+    const PALETTE = {
+      gold:      { name: "Gold",      sw: "#c8a96e" },
+      jade:      { name: "Jade",      sw: "#3f9b7a", ring: "#3f9b7a", hi: "#7fd6b4", m: ["#d9fff0", "#6fd4aa", "#2f8a69"], glow: "111, 212, 170" },
+      vermilion: { name: "Vermilion", sw: "#c8452f", ring: "#c8452f", hi: "#ff7a5c", m: ["#ffd9cf", "#ff7a5c", "#b8321f"], glow: "255, 110, 80" },
+      sakura:    { name: "Sakura",    sw: "#e08aa9", ring: "#d9789c", hi: "#f7b6cd", m: ["#fff0f5", "#f4a7c0", "#c9648a"], glow: "244, 167, 192" },
+      ice:       { name: "Ice",       sw: "#5a8fd6", ring: "#5a8fd6", hi: "#a8ccff", m: ["#eef6ff", "#8fbcf5", "#4a78b8"], glow: "143, 188, 245" },
+      mono:      { name: "Mono",      sw: "#9a9aa6", ring: "#9a9aa6", hi: "#ffffff", m: ["#ffffff", "#d0d0d8", "#8a8a96"], glow: "220, 220, 230" },
+    };
+    const cfg = Object.assign({}, DEFAULTS);
+    try {
+      const saved = JSON.parse(localStorage.getItem("cursorSettings") || "{}");
+      Object.keys(DEFAULTS).forEach((k) => {
+        if (typeof saved[k] === typeof DEFAULTS[k]) cfg[k] = saved[k];
+      });
+    } catch (e) {}
+    if (!PALETTE[cfg.color]) cfg.color = "gold";
+
+    function applyCfg() {
+      const st = root.style;
+      st.setProperty("--c-scale", cfg.size);
+      st.setProperty("--c-draw", (1 / cfg.draw).toFixed(3));
+      st.setProperty("--c-gl", cfg.glow);
+      const c = PALETTE[cfg.color];
+      ["--c-ring", "--c-hi", "--c-m1", "--c-m2", "--c-m3", "--c-glow"].forEach((v) => st.removeProperty(v));
+      if (c.ring) {
+        st.setProperty("--c-ring", c.ring);
+        st.setProperty("--c-hi", c.hi);
+        st.setProperty("--c-m1", c.m[0]);
+        st.setProperty("--c-m2", c.m[1]);
+        st.setProperty("--c-m3", c.m[2]);
+        st.setProperty("--c-glow", c.glow);
+      }
+      root.classList.toggle("c-noring", !cfg.ring);
+      if (!cfg.torii) root.classList.remove("c-link");
+      if (!cfg.caret) root.classList.remove("c-text");
+    }
+    function saveCfg() {
+      try { localStorage.setItem("cursorSettings", JSON.stringify(cfg)); } catch (e) {}
+    }
+    window.__cursor = {
+      cfg, DEFAULTS, PALETTE,
+      set(k, v) { cfg[k] = v; applyCfg(); saveCfg(); },
+      reset() { Object.assign(cfg, DEFAULTS); applyCfg(); saveCfg(); },
+    };
+    applyCfg();
+
     let mx = -100, my = -100, rx = -100, ry = -100;
 
     addEventListener("pointermove", (e) => {
@@ -8188,7 +8300,7 @@ sh-4.2# /tmp/defend.sh
     (function loop() {
       requestAnimationFrame(loop);
       if (document.hidden) return;
-      const k = reduce ? 1 : 0.16;
+      const k = reduce ? 1 : Math.min(1, 0.16 * cfg.follow);
       rx += (mx - rx) * k;
       ry += (my - ry) * k;
       ring.style.transform = "translate(" + rx.toFixed(2) + "px," + ry.toFixed(2) + "px)";
@@ -8197,21 +8309,115 @@ sh-4.2# /tmp/defend.sh
     /* things that should turn the cursor into a torii (covers this site's custom controls) */
     const LINK =
       'a[href], button:not(:disabled), [role="button"], summary, label, select, [onclick],' +
-      ".orb-tile, .ap-node, .radar-hit, .radar-label, .avatar, .os-ico";
+      ".orb-tile, .ap-node, .radar-hit, .radar-label, .avatar, .os-ico, input[type=\"range\"]";
     /* things that should show the block caret */
-    const TEXT = 'input, textarea, [contenteditable="true"], .sh, .wu-log';
+    const TEXT = 'input:not([type="range"]), textarea, [contenteditable="true"], .sh, .wu-log';
 
     document.addEventListener("mouseover", (e) => {
       const t = e.target;
       if (!t || !t.closest) return;
-      const link = !!t.closest(LINK);
+      const link = cfg.torii && !!t.closest(LINK);
       root.classList.toggle("c-link", link);
-      root.classList.toggle("c-text", !link && !!t.closest(TEXT));
+      root.classList.toggle("c-text", !link && cfg.caret && !!t.closest(TEXT));
     });
     document.addEventListener("mousedown", () => root.classList.add("c-down"));
     document.addEventListener("mouseup", () => root.classList.remove("c-down"));
     root.addEventListener("mouseleave", () => root.classList.add("c-hide"));
     root.addEventListener("mouseenter", () => root.classList.remove("c-hide"));
+  })();
+</script>
+
+<script>
+  (function cursorSettingsUI() {
+    const body = document.getElementById("cs-body");
+    if (!body) return;
+    const api = window.__cursor;
+    if (!api) { // touch device: the custom cursor never starts
+      body.classList.add("off");
+      document.getElementById("cs-note").hidden = false;
+      return;
+    }
+    const el = (tag, cls, txt) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt != null) e.textContent = txt;
+      return e;
+    };
+
+    const SLIDERS = [
+      { k: "follow", label: "Ring follow speed", hint: "how quickly the halo catches up to the pointer", min: 0.25, max: 6, step: 0.05, fmt: (v) => (v >= 6 ? "instant" : v.toFixed(2) + "\u00D7") },
+      { k: "size",   label: "Cursor size",       hint: "moon, torii and ring together",             min: 0.6,  max: 1.8, step: 0.05, fmt: (v) => Math.round(v * 100) + "%" },
+      { k: "draw",   label: "Torii draw speed",  hint: "how fast the gate sketches itself on hover", min: 0.4,  max: 3,   step: 0.05, fmt: (v) => v.toFixed(2) + "\u00D7" },
+      { k: "glow",   label: "Moon glow",         hint: "brightness of the halo around the moon",     min: 0,    max: 1.6, step: 0.05, fmt: (v) => Math.round(v * 100) + "%" },
+    ];
+    const TOGGLES = [
+      { k: "ring",  label: "Trailing ring" },
+      { k: "torii", label: "Torii on hover" },
+      { k: "caret", label: "Block caret over text" },
+    ];
+
+    const syncers = [];
+    const sliders = document.getElementById("cs-sliders");
+    SLIDERS.forEach((d) => {
+      const wrap = el("div", "cs-slider");
+      const top = el("div", "cs-slider-top");
+      const lab = el("span", "cs-label", d.label);
+      lab.appendChild(el("small", null, d.hint));
+      const val = el("span", "cs-val");
+      top.append(lab, val);
+      const inp = el("input");
+      inp.type = "range";
+      inp.min = d.min; inp.max = d.max; inp.step = d.step;
+      inp.setAttribute("aria-label", d.label);
+      inp.addEventListener("input", () => {
+        api.set(d.k, parseFloat(inp.value));
+        val.textContent = d.fmt(api.cfg[d.k]);
+      });
+      wrap.append(top, inp);
+      sliders.appendChild(wrap);
+      syncers.push(() => { inp.value = api.cfg[d.k]; val.textContent = d.fmt(api.cfg[d.k]); });
+    });
+
+    const sw = document.getElementById("cs-swatches");
+    Object.keys(api.PALETTE).forEach((id) => {
+      const b = el("button", "cs-swatch");
+      b.type = "button";
+      b.style.setProperty("--sw", api.PALETTE[id].sw);
+      b.title = api.PALETTE[id].name;
+      b.setAttribute("aria-label", api.PALETTE[id].name);
+      b.addEventListener("click", () => { api.set("color", id); syncAll(); });
+      sw.appendChild(b);
+      syncers.push(() => {
+        b.classList.toggle("on", api.cfg.color === id);
+        b.setAttribute("aria-pressed", String(api.cfg.color === id));
+      });
+    });
+
+    const tg = document.getElementById("cs-toggles");
+    tg.style.flexDirection = "column";
+    tg.style.alignItems = "stretch";
+    TOGGLES.forEach((d) => {
+      const row = el("div", "cs-row");
+      const group = el("div", "stack-toggle");
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", d.label);
+      const on = el("button", null, "On");
+      const off = el("button", null, "Off");
+      on.type = off.type = "button";
+      on.addEventListener("click", () => { api.set(d.k, true); syncAll(); });
+      off.addEventListener("click", () => { api.set(d.k, false); syncAll(); });
+      group.append(on, off);
+      row.append(el("span", "cs-label", d.label), group);
+      tg.appendChild(row);
+      syncers.push(() => {
+        on.classList.toggle("on", !!api.cfg[d.k]);
+        off.classList.toggle("on", !api.cfg[d.k]);
+      });
+    });
+
+    function syncAll() { syncers.forEach((f) => f()); }
+    document.getElementById("cs-reset").addEventListener("click", () => { api.reset(); syncAll(); });
+    syncAll();
   })();
 </script>
 
