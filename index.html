@@ -1768,6 +1768,24 @@
       .social-btn:hover svg {
         stroke: var(--gold);
       }
+      .social-btn.pwn svg {
+        fill: none;
+        stroke: none;
+      }
+      .social-btn.pwn svg rect {
+        fill: var(--ink);
+        transition: fill 0.2s;
+      }
+      .social-btn.pwn svg circle {
+        fill: var(--surface-alt);
+        transition: fill 0.2s;
+      }
+      .social-btn.pwn:hover svg rect {
+        fill: var(--gold);
+      }
+      .social-btn.pwn:hover svg circle {
+        fill: var(--accent);
+      }
       .social-btn.gh:hover svg {
         fill: var(--gold);
       }
@@ -2510,6 +2528,19 @@
               <path d="M12 11.9l-4.1-2.4M12 11.9l4.1-2.4M12 11.9v4.8" />
             </svg>
           </a>
+          <a
+            class="social-btn pwn"
+            href="https://pwn.college/hacker/270386"
+            target="_blank"
+            rel="noopener"
+            aria-label="pwn.college"
+            title="pwn.college"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="4.5" />
+              <circle cx="12" cy="12" r="4.6" />
+            </svg>
+          </a>
           <div
             class="social-btn discord fill"
             title="Discord: penguin_0x7f3a"
@@ -2788,7 +2819,7 @@
       </section>
 
       <div class="footer">
-        Antarctica &middot; TryHackMe / HackTheBox / PortSwigger
+        Antarctica &middot; TryHackMe / HackTheBox / pwn.college / PortSwigger
       </div>
     </div>
 
@@ -3827,6 +3858,12 @@ sh-4.2# /tmp/defend.sh
           desc: "Level 36 - Skilled",
           tags: ["HTB"],
           href: "https://profile.hackthebox.com/profile/019e9fdc-df40-7346-8de9-0e26e3542a65",
+        },
+        {
+          title: "pwn.college",
+          desc: "Belt: White",
+          tags: ["pwn.college", "Pwn"],
+          href: "https://pwn.college/hacker/270386",
         },
         {
           title: "ComSci / Programming",
