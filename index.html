@@ -1460,12 +1460,38 @@
       .os{position:relative;isolation:isolate;height:min(560px,72vh);overflow:hidden;border-radius:var(--radius);border-top:2px solid rgba(200,169,110,.6);background:#08080e;color:#d8d8e0;font-family:"JetBrains Mono",monospace;font-size:12px;user-select:none}
       .os.full{position:fixed;inset:0;height:auto;z-index:100;border-radius:0;border-top:0}
       .os button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:3px;cursor:pointer}
-      .os-wall{position:absolute;inset:0;background:radial-gradient(ellipse at 66% 48%,#1a1a2c 0,#0b0b13 55%,#060609 100%)}
-      .os-wall::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:48px 48px}
-      .os-logo{position:absolute;right:11%;top:52%;width:min(290px,32%);transform:translateY(-50%);color:var(--gold);filter:drop-shadow(0 0 30px rgba(200,169,110,.2))}
-      .os-brand{position:absolute;left:24px;bottom:20px;line-height:1.35}
-      .os-brand b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:2.2rem;color:#eceaf4}
-      .os-brand span{color:#6f6f84;font-size:11px;letter-spacing:.04em}
+      .os-wall{position:absolute;inset:0;z-index:0;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#05050c 0%,#0a0b1c 45%,#171634 100%)}
+      .os-wall::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+      .os-wall::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+      .os-aurora{position:absolute;inset:-20% -10% 25% -10%;filter:blur(38px);opacity:.75;background:
+        radial-gradient(ellipse 38% 40% at 25% 55%,rgba(60,220,190,.45),transparent 70%),
+        radial-gradient(ellipse 34% 46% at 55% 40%,rgba(120,110,255,.5),transparent 70%),
+        radial-gradient(ellipse 30% 36% at 82% 58%,rgba(200,169,110,.42),transparent 70%);animation:osAur 14s ease-in-out infinite alternate}
+      @keyframes osAur{0%{transform:translateX(-4%) skewX(-3deg);opacity:.6}100%{transform:translateX(5%) skewX(4deg);opacity:.9}}
+      .os-stars{position:absolute;inset:0;background-repeat:repeat;background-size:260px 200px;opacity:.9;animation:osTw 5s ease-in-out infinite alternate;
+        background-image:radial-gradient(1.4px 1.4px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#cfe8ff,transparent),radial-gradient(1.6px 1.6px at 170px 60px,#fff,transparent),radial-gradient(1px 1px at 230px 160px,#ffe9b8,transparent),radial-gradient(1.2px 1.2px at 130px 20px,#fff,transparent),radial-gradient(1px 1px at 50px 170px,#fff,transparent)}
+      .os-stars2{background-size:340px 260px;animation-delay:-2.5s;opacity:.55;background-position:60px 40px}
+      @keyframes osTw{0%{opacity:.35}100%{opacity:1}}
+      .os-peaks{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%;z-index:1}
+      .os-emblem{position:absolute;right:10%;top:53%;width:min(320px,36%);aspect-ratio:1;transform:translateY(-50%);z-index:2;color:var(--gold)}
+      .os-ring{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(200,169,110,.45))}
+      .os-ring-spin,.os-ring-spin2{transform-origin:150px 150px;animation:osSpin 40s linear infinite}
+      .os-ring-spin2{animation-duration:26s;animation-direction:reverse}
+      @keyframes osSpin{to{transform:rotate(360deg)}}
+      .os-logo{position:absolute;left:21%;top:13%;width:58%;height:auto;animation:osFloat 6s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(200,169,110,.55)) drop-shadow(0 0 38px rgba(127,214,255,.3))}
+      @keyframes osFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+      .os-eye{filter:drop-shadow(0 0 5px #7fd6ff);animation:osBlink 6s infinite}
+      @keyframes osBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+      .os-eye{transform-box:fill-box;transform-origin:center}
+      .os-hud{position:absolute;z-index:2;font-size:9.5px;line-height:1.7;letter-spacing:.1em;color:#7fd6ff;opacity:.75;text-shadow:0 0 8px rgba(127,214,255,.5)}
+      .os-hud-tr{top:42px;right:16px;text-align:right}
+      .os-hud i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#5dffb0;margin-right:6px;box-shadow:0 0 8px #5dffb0;animation:osPulse 1.8s ease-in-out infinite}
+      @keyframes osPulse{50%{opacity:.25}}
+      @media (prefers-reduced-motion:reduce){.os-aurora,.os-stars,.os-ring-spin,.os-ring-spin2,.os-logo,.os-eye,.os-hud i{animation:none}}
+      @media (max-width:640px){.os-hud{display:none}.os-emblem{right:4%;width:44%}}
+      .os-brand{position:absolute;z-index:3;left:24px;bottom:20px;line-height:1.35;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+      .os-brand b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:2.4rem;background:linear-gradient(90deg,#fff,#ffe9b8 55%,#7fd6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .os-brand span{color:#9a9ab4;font-size:11px;letter-spacing:.04em}
       .os-bar{position:absolute;top:0;left:0;right:0;height:30px;display:flex;align-items:center;gap:6px;padding:0 8px;background:rgba(8,8,14,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.07);z-index:5000}
       .os-start{color:var(--gold)!important;padding:3px 9px}
       .os-start:hover,.os-fs:hover{background:rgba(200,169,110,.14)!important}
@@ -1481,7 +1507,8 @@
       .os-icons{position:absolute;left:12px;top:42px;bottom:12px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:12px}
       .os-ico{width:68px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 2px;color:#d8d8e0;text-decoration:none;font-size:10.5px;border-radius:3px;cursor:pointer;background:none;border:1px solid transparent}
       .os-ico:hover,.os-ico:focus-visible{background:rgba(255,255,255,.06);border-color:rgba(200,169,110,.3);outline:none}
-      .os-g{width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:var(--accent);border:1px solid rgba(200,169,110,.5);border-radius:2px;color:var(--gold);font-size:15px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+      .os-g{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(60,60,110,.85),rgba(20,20,40,.9));border:1px solid rgba(200,169,110,.55);border-radius:11px;color:var(--gold);font-size:16px;box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18),0 0 14px rgba(200,169,110,.14);transition:transform .18s,box-shadow .18s}
+      .os-ico:hover .os-g,.os-ico:focus-visible .os-g{transform:translateY(-3px) scale(1.08);box-shadow:0 12px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25),0 0 22px rgba(200,169,110,.45)}
       .os-wins{position:absolute;inset:30px 0 0 0;z-index:1;pointer-events:none}
       .os-hold{display:none}
       .os-win{pointer-events:auto;position:absolute;display:flex;flex-direction:column;min-width:240px;min-height:140px;background:var(--accent);border:1px solid rgba(255,255,255,.12);border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.55);resize:both;overflow:hidden}
@@ -2344,6 +2371,28 @@
           animation: none;
         }
       }
+    
+      /* ── Left taskbar + desktop widgets ───────────── */
+      .os-bar{right:auto;bottom:0;width:64px;height:auto;flex-direction:column;padding:8px 4px;border:0;border-right:1px solid rgba(200,169,110,.25)}
+      .os .os-start{display:flex;padding:4px;flex-shrink:0}
+      .os-tasks{flex:1;min-height:0;width:100%;flex-direction:column;overflow-y:auto}
+      .os .os-task{flex-shrink:0;width:100%;max-width:none;padding:8px 1px;font-size:10px}
+      .os-clock{white-space:pre-line;text-align:center;font-size:10px;line-height:1.6;padding:0}
+      .os-menu{top:8px;left:68px;z-index:10000}
+      .os-icons{left:76px;top:12px}
+      .os-wins{inset:0 0 0 64px}
+      .os-brand{left:174px}
+      .os-hud-tr{display:none}
+      .os-emblem{right:220px;width:min(260px,30%)}
+      .os-widgets{position:absolute;top:12px;right:12px;bottom:12px;width:190px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;font-size:11px}
+      .os-widget{flex-shrink:0;padding:10px 12px;background:rgba(10,11,24,.72);border:1px solid rgba(200,169,110,.3);border-radius:6px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+      .os-widget b{display:block;font-weight:400;color:var(--gold)}
+      .os-widget .os-big{font-size:26px;color:#fff}
+      .os-cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-top:6px;font-size:10px;line-height:2}
+      .os-cal i{font-style:normal;color:#7fd6ff}
+      .os-cal .today{background:var(--gold);color:#08080e;border-radius:3px}
+      .os-eye{filter:none;animation:none}
+      @media (max-width:820px){.os-widgets{display:none}.os-emblem{right:4%;width:40%}}
     </style>
   </head>
   <body>
@@ -2692,19 +2741,53 @@
         </p>
         <div class="os" id="os">
           <div class="os-wall">
-            <svg class="os-logo" viewBox="0 0 200 250" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M100 18c-30 0-48 26-48 62 0 18-12 30-22 56-8 20-2 38 20 46 14 5 32 8 50 8s36-3 50-8c22-8 28-26 20-46-10-26-22-38-22-56 0-36-18-62-48-62z"/>
-              <path d="M100 100c-24 0-38 22-38 52s14 50 38 50 38-20 38-50-14-52-38-52z" fill="currentColor" fill-opacity=".1"/>
-              <path d="M54 112c-16 18-22 40-16 62M146 112c16 18 22 40 16 62"/>
-              <path d="M100 128l12 14-12 14-12-14z" fill="currentColor" fill-opacity=".85"/>
-              <circle cx="86" cy="62" r="4.5" fill="currentColor"/><circle cx="114" cy="62" r="4.5" fill="currentColor"/>
-              <path d="M91 78l9 12 9-12z" fill="currentColor"/>
-              <ellipse cx="78" cy="233" rx="17" ry="6"/><ellipse cx="122" cy="233" rx="17" ry="6"/>
+            <div class="os-aurora"></div>
+            <div class="os-stars"></div>
+            <div class="os-stars os-stars2"></div>
+            <svg class="os-peaks" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="pkA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f55"/><stop offset="1" stop-color="#0c0d1a"/></linearGradient>
+                <linearGradient id="pkB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161830"/><stop offset="1" stop-color="#07070d"/></linearGradient>
+              </defs>
+              <path fill="url(#pkA)" d="M0 220V150l90-60 70 45 120-95 110 100 80-50 140 110 100-70 120 90 90-60 130 80 150-95v165z"/>
+              <path fill="#e9f1ff" fill-opacity=".14" d="M280 40l-34 30 20-8 14 14 12-12 18 14z M786 100l-32 28 18-6 14 12 12-10 14 10z"/>
+              <path fill="url(#pkB)" d="M0 220V175l120-45 100 55 140-70 120 75 130-60 150 70 110-55 130 60 100-35v150z"/>
             </svg>
+            <div class="os-emblem">
+              <svg class="os-ring" viewBox="0 0 300 300" fill="none" aria-hidden="true">
+                <circle cx="150" cy="150" r="142" stroke="currentColor" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 9"/>
+                <circle class="os-ring-spin" cx="150" cy="150" r="128" stroke="currentColor" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="60 24 6 24"/>
+                <circle class="os-ring-spin2" cx="150" cy="150" r="114" stroke="#7fd6ff" stroke-opacity=".5" stroke-width="1" stroke-dasharray="3 14"/>
+                <circle cx="150" cy="8" r="4" fill="currentColor"/><circle cx="292" cy="150" r="3" fill="#7fd6ff"/><circle cx="8" cy="150" r="3" fill="currentColor"/>
+              </svg>
+              <svg class="os-logo" viewBox="0 0 200 250" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pgStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9b8"/><stop offset=".55" stop-color="#c8a96e"/><stop offset="1" stop-color="#7fd6ff"/></linearGradient>
+                  <linearGradient id="pgBelly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8a96e" stop-opacity=".32"/><stop offset="1" stop-color="#7fd6ff" stop-opacity=".06"/></linearGradient>
+                </defs>
+                <g stroke="url(#pgStroke)">
+                  <path d="M100 18c-30 0-48 26-48 62 0 18-12 30-22 56-8 20-2 38 20 46 14 5 32 8 50 8s36-3 50-8c22-8 28-26 20-46-10-26-22-38-22-56 0-36-18-62-48-62z" fill="#0d0e1c" fill-opacity=".55"/>
+                  <path d="M100 100c-24 0-38 22-38 52s14 50 38 50 38-20 38-50-14-52-38-52z" fill="url(#pgBelly)"/>
+                  <path d="M54 112c-16 18-22 40-16 62M146 112c16 18 22 40 16 62"/>
+                  <path d="M80 62q6-8 12 0M108 62q6-8 12 0" stroke-width="1.6" opacity=".7"/>
+                  <path d="M100 128l12 14-12 14-12-14z" fill="#c8a96e" fill-opacity=".9"/>
+                  <ellipse cx="78" cy="233" rx="17" ry="6"/><ellipse cx="122" cy="233" rx="17" ry="6"/>
+                </g>
+                <circle cx="86" cy="62" r="9" fill="#f3f1ea"/><circle class="os-eye" cx="86" cy="62" r="5.5" fill="#14162b"/><circle class="os-eye" cx="88" cy="60" r="1.8" fill="#fff"/><circle cx="114" cy="62" r="9" fill="#f3f1ea"/><circle class="os-eye" cx="114" cy="62" r="5.5" fill="#14162b"/><circle class="os-eye" cx="116" cy="60" r="1.8" fill="#fff"/>
+                <path d="M91 78l9 12 9-12z" fill="#ffcf6b"/>
+                <path d="M72 168h56M78 180h44M86 192h28" stroke="#7fd6ff" stroke-opacity=".55" stroke-width="1.4"/>
+              </svg>
+            </div>
+            <div class="os-hud os-hud-tr"><i></i>SYS: ONLINE<br>NET: ENCRYPTED<br>KERNEL: 6.8.0-penguin</div>
             <div class="os-brand"><b>PenguinOS</b><span>the quieter you become, the more you are able to hear</span></div>
           </div>
+          <div class="os-widgets">
+            <div class="os-widget"><span class="os-big" id="wTime"></span><div id="wDate"></div></div>
+            <div class="os-widget"><b id="wMonth"></b><div class="os-cal" id="wCal"></div></div>
+            <div class="os-widget"><b>Session uptime</b><span id="wUp"></span></div>
+          </div>
           <div class="os-bar">
-            <button type="button" class="os-start" id="osStart">&#9670; PenguinOS</button>
+            <button type="button" class="os-start" id="osStart" title="PenguinOS menu" aria-label="PenguinOS menu"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M24 3C12.5 3 7 12 7 24v10c0 7 7 11 17 11s17-4 17-11V24C41 12 35.5 3 24 3z" fill="#14162b" stroke="#c8a96e" stroke-width="2.5"/><path d="M24 15c-3-5-12-4-12 4 0 5 2 7 2 13 0 6 4 9 10 9s10-3 10-9c0-6 2-8 2-13 0-8-9-9-12-4z" fill="#f3f1ea"/><circle cx="18.5" cy="20" r="2.4" fill="#14162b"/><circle cx="29.5" cy="20" r="2.4" fill="#14162b"/><path d="M19.5 25h9L24 31z" fill="#ffb938"/></svg></button>
             <div class="os-tasks" id="osTasks"></div>
             <span class="os-clock" id="osClock"></span>
             <button type="button" class="os-fs" id="osFs" title="Toggle fullscreen" aria-label="Toggle fullscreen">&#9974;</button>
@@ -4214,14 +4297,14 @@ sh-4.2# /tmp/defend.sh
           details: ["CS50 \u00B7 Computer Science"],
         },
         {
+          year: "2023",
+          title: "Cybersecurity",
+          details: ["CS50 Cybersecurity \u00B7 THM \u00B7 HTB"],
+        },
+        {
           year: "2024",
           title: "Developer / Programmer",
           details: ["Web \u00B7 Python \u00B7 Arduino"],
-        },
-        {
-          year: "2025",
-          title: "Cybersecurity",
-          details: ["CS50 Cybersecurity \u00B7 THM \u00B7 HTB"],
         },
         {
           year: "2026",
@@ -7513,15 +7596,45 @@ sh-4.2# /tmp/defend.sh
         });
 
         const clock = document.getElementById("osClock");
+        const $ = (id) => document.getElementById(id);
+        const started = Date.now();
+        let calDay = "";
+        const drawCalendar = (d) => {
+          const y = d.getFullYear(), m = d.getMonth(), cal = $("wCal");
+          $("wMonth").textContent = d.toLocaleDateString([], { month: "long", year: "numeric" });
+          cal.textContent = "";
+          ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].forEach((n) => cal.appendChild(el("i", null, n)));
+          for (let i = 0; i < new Date(y, m, 1).getDay(); i++) cal.appendChild(el("span"));
+          for (let n = 1; n <= new Date(y, m + 1, 0).getDate(); n++)
+            cal.appendChild(el("span", n === d.getDate() ? "today" : null, String(n)));
+        };
         const tick = () => {
           const d = new Date();
-          clock.textContent =
-            d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) +
-            "  " +
-            d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+          clock.textContent = time + "\n" + d.toLocaleDateString([], { day: "numeric", month: "short" });
+          $("wTime").textContent = time;
+          $("wDate").textContent = d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+          if (calDay !== d.toDateString()) { calDay = d.toDateString(); drawCalendar(d); }
+          const s = Math.floor((Date.now() - started) / 1000);
+          $("wUp").textContent = Math.floor(s / 3600) + "h " + (Math.floor(s / 60) % 60) + "m " + (s % 60) + "s";
         };
         tick();
-        setInterval(tick, 20000);
+        setInterval(tick, 1000);
+
+        // penguin eyes follow the pointer
+        const eyes = [...os.querySelectorAll(".os-eye")].map((n) => ({ n, x: +n.getAttribute("cx"), y: +n.getAttribute("cy") }));
+        document.addEventListener("pointermove", (e) => {
+          eyes.forEach(({ n, x, y }) => {
+            const m = n.ownerSVGElement.getScreenCTM();
+            if (!m) return;
+            const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+            const dx = p.x - x, dy = p.y - y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const move = Math.min(3, dist / 30);
+            n.setAttribute("cx", x + (dx / dist) * move);
+            n.setAttribute("cy", y + (dy / dist) * move);
+          });
+        });
 
         // entering the Terminal view boots straight into a terminal window
         window.__shFocus = () => openApp("term");
