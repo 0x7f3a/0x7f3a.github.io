@@ -426,115 +426,11 @@
         margin: 1.75rem 0;
       }
 
-      /* ── Hamburger + menu ──────────────────────────────── */
-      .menu-btn {
-        position: absolute;
-        top: 2.6rem;
-        right: 2.6rem;
-        width: 42px;
-        height: 42px;
-        border: 1px solid var(--border);
-        background: var(--surface-alt);
-        border-radius: var(--radius);
-        cursor: pointer;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        z-index: 5;
-        transition:
-          background 0.2s,
-          border-color 0.2s;
-      }
-      .menu-btn span {
-        display: block;
-        width: 18px;
-        height: 1.6px;
-        background: var(--ink);
-        transition:
-          transform 0.2s,
-          opacity 0.2s,
-          background 0.2s;
-      }
-      .menu-btn:hover,
-      .menu-btn[aria-expanded="true"] {
-        background: var(--accent);
-        border-color: var(--accent);
-      }
-      .menu-btn:hover span,
-      .menu-btn[aria-expanded="true"] span {
-        background: var(--gold);
-      }
-      .menu-btn[aria-expanded="true"] span:nth-child(1) {
-        transform: translateY(5.6px) rotate(45deg);
-      }
-      .menu-btn[aria-expanded="true"] span:nth-child(2) {
-        opacity: 0;
-      }
-      .menu-btn[aria-expanded="true"] span:nth-child(3) {
-        transform: translateY(-5.6px) rotate(-45deg);
-      }
-
-      .menu {
-        position: absolute;
-        top: calc(2.6rem + 50px);
-        right: 2.6rem;
-        width: 220px;
-        background: var(--accent);
-        border-radius: var(--radius);
-        padding: 8px;
-        z-index: 4;
-        font-family: "JetBrains Mono", monospace;
-        font-size: 12.5px;
-        box-shadow: 0 12px 32px rgba(14, 14, 15, 0.18);
-        opacity: 0;
-        transform: translateY(-6px);
-        pointer-events: none;
-        transition:
-          opacity 0.16s,
-          transform 0.16s;
-      }
-      .menu.open {
-        opacity: 1;
-        transform: none;
-        pointer-events: auto;
-      }
-      .menu::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 2px;
-        background: linear-gradient(90deg, var(--gold), transparent 60%);
-        opacity: 0.6;
-      }
-      .menu a {
-        display: flex;
-        gap: 8px;
-        padding: 9px 10px;
-        color: #d8d8e0;
-        text-decoration: none;
-        border-radius: var(--radius);
-      }
-      .menu a::before {
-        content: "#";
-        color: var(--gold);
-      }
-      .menu a:hover,
-      .menu a:focus-visible,
-      .menu a[aria-current="page"] {
-        background: rgba(255, 255, 255, 0.07);
-        color: #fff;
-        outline: none;
-      }
-
       /* ── Theme toggle (next to hamburger) ───────────── */
       .theme-btn {
         position: absolute;
         top: 2.6rem;
-        right: calc(2.6rem + 52px);
+        right: 2.6rem;
         width: 42px;
         height: 42px;
         border: 1px solid var(--border);
@@ -2337,18 +2233,7 @@
         .card {
           padding: 2.25rem 1.5rem 2rem;
         }
-        .menu-btn {
-          top: 1.5rem;
-          right: 1.5rem;
-        }
-        .theme-btn {
-          top: 1.5rem;
-          right: calc(1.5rem + 52px);
-        }
-        .menu {
-          top: calc(1.5rem + 50px);
-          right: 1.5rem;
-        }
+        .theme-btn { top: 1.5rem; right: 1.5rem; }
         .profile {
           flex-direction: column;
           text-align: center;
@@ -2362,8 +2247,6 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .menu,
-        .menu-btn span,
         .social-btn {
           transition: none;
         }
@@ -2393,9 +2276,80 @@
       .os-cal .today{background:var(--gold);color:#08080e;border-radius:3px}
       .os-eye{filter:none;animation:none}
       @media (max-width:820px){.os-widgets{display:none}.os-emblem{right:4%;width:40%}}
+    
+      /* ── Navigation: island prompt + dock (touch) + hex rail (desktop) ── */
+      :root{--nv-bg:#10101a;--nv-ink:#d8d8e0;--nv-dim:#8a8aa0;--nv-line:rgba(200,169,110,.3)}
+      body{padding-top:calc(4.5rem + env(safe-area-inset-top))}
+      .nv-mono{font:500 12.5px/1 "JetBrains Mono",monospace}
+      .nv-scrim{position:fixed;inset:0;z-index:75;background:rgba(8,8,14,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
+      .nv-scrim.on{opacity:1;pointer-events:auto}
+      .isl{position:fixed;z-index:80;top:max(10px,env(safe-area-inset-top));left:50%;translate:-50% 0;width:var(--cw,210px);max-width:calc(100vw - 24px);background:var(--nv-bg);color:var(--nv-ink);border:1px solid var(--nv-line);border-radius:22px;font:500 12.5px/1 "JetBrains Mono",monospace;box-shadow:0 10px 30px rgba(0,0,0,.3);overflow:hidden;transition:width .4s cubic-bezier(.22,1,.36,1),border-radius .4s}
+      .isl.open{width:min(620px,calc(100vw - 24px));border-radius:18px}
+      .isl-head{display:grid;height:40px}
+      .isl-head>*{grid-area:1/1;min-width:0}
+      .isl-pill{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 14px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;white-space:nowrap;transition:opacity .2s}
+      .isl.open .isl-pill{opacity:0;visibility:hidden}
+      .isl .g,.isl .hx,.hexnav .hx{color:var(--gold)}
+      .isl-path b{font-weight:500;color:#fff}
+      .isl-host{color:var(--nv-dim)}
+      .caret{width:7px;height:14px;background:var(--gold);animation:nvblink 1.1s steps(1) infinite}
+      @keyframes nvblink{50%{opacity:0}}
+      .isl kbd{font:inherit;font-size:10.5px;color:var(--nv-dim);border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:2px 5px}
+      .isl-q{display:flex;align-items:center;gap:10px;padding:0 10px 0 16px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+      .isl.open .isl-q{opacity:1;visibility:visible;transition-delay:.1s}
+      .isl-q input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;caret-color:var(--gold)}
+      .isl-q input::placeholder{color:var(--nv-dim)}
+      .isl-x{background:none;border:1px solid rgba(255,255,255,.18);border-radius:4px;color:var(--nv-dim);font:inherit;font-size:10.5px;padding:4px 7px;cursor:pointer}
+      .isl-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.22,1,.36,1)}
+      .isl.open .isl-panel{grid-template-rows:1fr}
+      .isl-in{overflow:hidden;min-height:0;border-top:1px solid rgba(255,255,255,.08)}
+      #islList{max-height:min(58vh,430px);overflow:auto;padding:6px 8px 8px;overscroll-behavior:contain}
+      .isl-gh{color:var(--nv-dim);font-size:11px;padding:10px 12px 4px}
+      .isl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px}
+      .isl-it{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:4px;padding:10px 12px;border-radius:10px;color:var(--nv-ink);text-decoration:none}
+      .isl-it .ds{grid-column:2;color:var(--nv-dim);font-size:11px;font-weight:400}
+      .isl-it.on,.isl-it:hover{background:rgba(255,255,255,.08)}
+      .isl-it[aria-current="page"] .nm{color:var(--gold)}
+      .isl-empty{padding:18px 12px;color:var(--nv-dim);line-height:1.6}
+      .isl-foot{display:flex;gap:14px;padding:9px 16px;border-top:1px solid rgba(255,255,255,.08);color:var(--nv-dim);font-size:10.5px}
+      .hexnav{display:none;position:fixed;z-index:60;right:10px;top:50%;translate:0 -50%;flex-direction:column;padding:10px 8px 10px 12px;border:1px solid transparent;border-radius:14px;font:500 11px/1 "JetBrains Mono",monospace;transition:background .2s,border-color .2s}
+      .hexnav:hover,.hexnav:focus-within{background:var(--nv-bg);border-color:var(--nv-line)}
+      .hexnav a{display:flex;justify-content:flex-end;align-items:center;gap:10px;height:23px;color:var(--ink-faint);text-decoration:none}
+      .hexnav a::after{content:"";width:10px;height:1.5px;background:currentColor;transition:width .2s}
+      .hexnav .hx,.hexnav .nm{opacity:0;transition:opacity .2s,max-width .25s}
+      .hexnav .nm{max-width:0;overflow:hidden;white-space:nowrap;color:var(--nv-ink)}
+      .hexnav a[aria-current="page"]{color:var(--gold)}
+      .hexnav a[aria-current="page"]::after{width:24px}
+      .hexnav a[aria-current="page"] .hx,.hexnav:hover .hx,.hexnav:focus-within .hx,.hexnav:hover .nm,.hexnav:focus-within .nm{opacity:1}
+      .hexnav:hover .nm,.hexnav:focus-within .nm{max-width:120px}
+      .hexnav a:hover{color:var(--gold)}
+      .hexnav a:hover::after{width:24px}
+      .hexnav .gap{height:12px}
+      @media (min-width:900px) and (hover:hover){.hexnav{display:flex}body{padding-inline:4.5rem}}
+      @media (hover:none){.isl-q input{font-size:16px}.isl-foot,.isl kbd,.isl-host{display:none}}
+      @media (prefers-reduced-motion:reduce){.isl,.isl-panel,.nv-scrim,.hexnav *,.hexnav{transition:none!important}.caret{animation:none}}
     </style>
   </head>
   <body>
+
+    <div class="nv-scrim" id="nvScrim"></div>
+    <div class="isl" id="isl">
+      <div class="isl-head">
+        <button type="button" class="isl-pill" id="islBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="islPanel" aria-label="Jump to section">
+          <span class="g">&gt;_</span><span class="isl-path"><span class="isl-host">0x7f3a@</span>~/<b id="islCur">home</b></span><i class="caret"></i><kbd>/</kbd>
+        </button>
+        <div class="isl-q"><span class="g">$ cd</span>
+          <input id="islIn" type="text" role="combobox" aria-expanded="false" aria-controls="islList" aria-autocomplete="list" aria-label="Jump to section" placeholder="type a section name" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <button type="button" class="isl-x" id="islX" aria-label="Close">esc</button>
+        </div>
+      </div>
+      <div class="isl-panel" id="islPanel" inert><div class="isl-in">
+        <div id="islList" role="listbox" aria-label="Sections"></div>
+        <div class="isl-foot"><span>↑↓ move</span><span>enter open</span><span>esc close</span></div>
+      </div></div>
+    </div>
+    <nav class="hexnav" id="hexnav" aria-label="Sections"></nav>
+
     <div class="boot" id="bootScreen" aria-hidden="true">
       <pre class="boot-art" id="bootArt"></pre>
       <div class="boot-log" id="bootLog"></div>
@@ -2460,27 +2414,7 @@
         </span>
         <span id="themeLabel" class="sr-only">dark mode</span>
       </button>
-      <button
-        class="menu-btn"
-        id="menuBtn"
-        aria-label="Open menu"
-        aria-expanded="false"
-        aria-controls="menu"
-      >
-        <span></span><span></span><span></span>
-      </button>
-      <nav class="menu" id="menu" aria-label="Sections">
-        <a href="#home">home</a>
-        <a href="#projects">projects</a>
-        <a href="#writeups">writeups</a>
-        <a href="#achievements">achievements</a>
-        <a href="#stack">my stack</a>
-        <a href="#skills">skills matrix</a>
-        <a href="#timeline">timeline</a>
-        <a href="#terminal">terminal</a>
-        <a href="#attackpath">attack path</a>
-        <a href="#cursor">cursor settings</a>
-      </nav>
+      
 
       <div class="brand">
         <div class="brand-mark">
@@ -7673,15 +7607,6 @@ sh-4.2# /tmp/defend.sh
         apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
       })();
 
-      const menuBtn = document.getElementById("menuBtn");
-      const menu = document.getElementById("menu");
-
-      function setMenu(open) {
-        menu.classList.toggle("open", open);
-        menuBtn.setAttribute("aria-expanded", String(open));
-        menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-      }
-
       function show(name) {
         if (!VIEWS.includes(name)) name = "home";
         if (window.__apClose) window.__apClose();
@@ -7701,32 +7626,14 @@ sh-4.2# /tmp/defend.sh
               name === "attackpath",
           );
         document.getElementById("tagline").textContent = TAGLINES[name];
-        menu.querySelectorAll("a").forEach((a) => {
-          if (a.getAttribute("href") === "#" + name)
-            a.setAttribute("aria-current", "page");
-          else a.removeAttribute("aria-current");
-        });
         if (name === "timeline" && window.__tlReplay) window.__tlReplay();
         if (name === "skills" && window.__skillsAnimate)
           window.__skillsAnimate();
         if (name === "terminal" && window.__shFocus) window.__shFocus();
         if (name === "home" && window.__shReset) window.__shReset();
-        setMenu(false);
+        if (window.__navSync) window.__navSync(name);
       }
 
-      menuBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        setMenu(!menu.classList.contains("open"));
-      });
-      document.addEventListener("click", (e) => {
-        if (!menu.contains(e.target)) setMenu(false);
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          setMenu(false);
-          menuBtn.focus();
-        }
-      });
       document.querySelectorAll("[data-go]").forEach((b) =>
         b.addEventListener("click", () => {
           location.hash = b.dataset.go;
@@ -8579,5 +8486,110 @@ sh-4.2# /tmp/defend.sh
   })();
 </script>
 
+  
+    <script>
+      (function nav() {
+        const $ = (id) => document.getElementById(id);
+        const G = [
+          ["work", [["projects","projects","things I've built"],["writeups","writeups","King of the Hill writeups"],["achievements","achievements","rankings on the platforms I play"]]],
+          ["about", [["stack","my stack","the tools I use"],["skills","skills matrix","what I'm good at, by level"],["timeline","timeline","how I got here"]]],
+          ["play", [["terminal","terminal","PenguinOS shell"],["attackpath","attack path","an offensive chain, stage by stage"],["cursor","cursor settings","tune the torii cursor"]]],
+        ];
+        const items = [{ id:"home", label:"home", desc:"who I am", g:"" }], by = {};
+        G.forEach(([g, l]) => l.forEach(([id, label, desc]) => items.push({ id, label, desc, g })));
+        items.forEach((it, i) => { it.hex = "0x0" + i; by[it.id] = it; });
+
+        const isl=$("isl"), btn=$("islBtn"), inp=$("islIn"), xb=$("islX"), panel=$("islPanel"), list=$("islList"), scrim=$("nvScrim"), rail=$("hexnav");
+        let cur = "home", isOpen = false, act = 0, vis = [], opener = btn;
+
+        /* hex nav: 0x00–0x09, gaps between groups */
+        rail.innerHTML = items.map((it, i) => ([1,4,7].includes(i) ? '<i class="gap"></i>' : "") +
+          `<a href="#${it.id}" aria-label="${it.label}"><span class="hx">${it.hex}</span><span class="nm">${it.label}</span></a>`).join("");
+
+        
+        /* island: pill width morphs between its natural size and the palette width */
+        function measure() {
+          btn.style.width = "max-content";
+          isl.style.setProperty("--cw", Math.ceil(btn.getBoundingClientRect().width) + 2 + "px");
+          btn.style.width = "";
+        }
+        function setAct(i) {
+          vis.forEach((a) => a.classList.remove("on"));
+          act = Math.max(0, Math.min(i, vis.length - 1));
+          const a = vis[act];
+          if (a) { a.classList.add("on"); inp.setAttribute("aria-activedescendant", a.id); a.scrollIntoView({ block: "nearest" }); }
+          else inp.removeAttribute("aria-activedescendant");
+        }
+        function render(q) {
+          q = q.trim().toLowerCase(); list.textContent = ""; vis = [];
+          const m = items.filter((it) => !q || (it.label + " " + it.id + " " + it.desc + " " + it.g).toLowerCase().includes(q));
+          const groups = q ? [["matches", m]] : [["", [items[0]]]].concat(G.map(([g]) => [g, items.filter((i) => i.g === g)]));
+          groups.forEach(([g, arr]) => {
+            if (!arr.length) return;
+            if (g) { const h = document.createElement("div"); h.className = "isl-gh"; h.textContent = g; list.append(h); }
+            const grid = document.createElement("div"); grid.className = "isl-grid";
+            arr.forEach((it) => {
+              const a = document.createElement("a");
+              a.href = "#" + it.id; a.id = "isl-" + it.id; a.className = "isl-it"; a.setAttribute("role","option");
+              if (it.id === cur) a.setAttribute("aria-current","page");
+              a.innerHTML = `<span class="hx">${it.hex}</span><span class="nm">${it.label}</span><span class="ds">${it.desc}</span>`;
+              vis.push(a); grid.append(a);
+            });
+            list.append(grid);
+          });
+          if (!vis.length) { const d = document.createElement("div"); d.className = "isl-empty"; d.textContent = "No section matches “" + q + "”. Try projects, skills or terminal."; list.append(d); }
+          setAct(0);
+        }
+        function openIsl(from) {
+          if (isOpen) return;
+          isOpen = true; opener = from || btn;
+          isl.classList.add("open"); scrim.classList.add("on"); panel.inert = false;
+          btn.setAttribute("aria-expanded","true"); inp.setAttribute("aria-expanded","true");
+          inp.value = ""; render(""); inp.focus({ preventScroll: true });
+        }
+        function closeIsl(restore) {
+          if (!isOpen) return;
+          isOpen = false;
+          isl.classList.remove("open"); scrim.classList.remove("on"); panel.inert = true;
+          btn.setAttribute("aria-expanded","false"); inp.setAttribute("aria-expanded","false");
+          if (restore) opener.focus();
+        }
+        btn.addEventListener("click", () => openIsl(btn));
+        xb.addEventListener("click", () => closeIsl(true));
+        scrim.addEventListener("click", () => closeIsl(true));
+        inp.addEventListener("input", () => render(inp.value));
+        list.addEventListener("click", (e) => { if (e.target.closest("a")) closeIsl(false); });
+        list.addEventListener("pointermove", (e) => { const a = e.target.closest("a"); if (a && vis.indexOf(a) !== act) setAct(vis.indexOf(a)); });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); setAct(act + 1); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setAct(act - 1); }
+          else if (e.key === "Enter" && vis[act]) { e.preventDefault(); vis[act].click(); }
+        });
+        isl.addEventListener("keydown", (e) => {
+          if (e.key !== "Tab" || !isOpen) return;
+          const f = [inp, xb].concat(vis), i = f.indexOf(document.activeElement);
+          f[e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i >= f.length - 1 ? 0 : i + 1)].focus();
+          e.preventDefault();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (document.querySelector(".os.full")) return;
+          const k = e.key;
+          if ((k === "k" || k === "K") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); isOpen ? closeIsl(true) : openIsl(btn); }
+          else if (k === "Escape") { if (isOpen) closeIsl(true); }
+          else if (k === "/" && !isOpen && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target.closest && e.target.closest("input,textarea,select,[contenteditable],.sh,.os"))) { e.preventDefault(); openIsl(btn); }
+        });
+
+        /* called by show() on every route change */
+        window.__navSync = function (name) {
+          cur = by[name] ? name : "home";
+          $("islCur").textContent = cur;
+          rail.querySelectorAll("a").forEach((a) => a.getAttribute("href") === "#" + cur ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+          closeIsl(false); measure();
+        };
+        window.__navSync(location.hash.slice(1));
+        addEventListener("resize", measure);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+      })();
+    </script>
   </body>
 </html>
