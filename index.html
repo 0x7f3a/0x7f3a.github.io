@@ -2329,6 +2329,67 @@
       @media (min-width:900px) and (hover:hover){.hexnav{display:flex}body{padding-inline:4.5rem}}
       @media (hover:none){.isl-q input{font-size:16px}.isl-foot,.isl kbd,.isl-host{display:none}}
       @media (prefers-reduced-motion:reduce){.isl,.isl-panel,.nv-scrim,.hexnav *,.hexnav{transition:none!important}.caret{animation:none}}
+
+      /* ── Writeup search & filter ───────────────────────── */
+      .wu-tools { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+      .wu-search {
+        display: flex; align-items: center; gap: 10px; height: 40px;
+        padding: 0 6px 0 12px;
+        border: 1px solid var(--border); background: var(--surface-alt);
+        border-radius: var(--radius); transition: border-color 0.2s;
+      }
+      .wu-search:focus-within { border-color: var(--gold); }
+      .wu-prompt {
+        font-family: "JetBrains Mono", monospace; font-size: 12px;
+        color: var(--gold); white-space: nowrap; user-select: none;
+      }
+      .wu-search input {
+        flex: 1; min-width: 0; height: 100%;
+        background: none; border: 0; outline: 0;
+        color: var(--ink); caret-color: var(--gold);
+        font-family: "JetBrains Mono", monospace; font-size: 12.5px;
+      }
+      .wu-search input::placeholder { color: var(--ink-faint); }
+      .wu-clear {
+        width: 26px; height: 26px; padding: 0; cursor: pointer;
+        background: none; border: 1px solid var(--border); border-radius: var(--radius);
+        color: var(--ink-muted); font-family: "JetBrains Mono", monospace; font-size: 14px; line-height: 1;
+        transition: border-color 0.2s, color 0.2s;
+      }
+      .wu-clear:hover { border-color: var(--gold); color: var(--ink); }
+      .wu-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .wu-chip {
+        display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+        font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--ink-muted);
+        background: var(--surface); border: 1px solid var(--border);
+        padding: 3px 8px; border-radius: var(--radius);
+        transition: border-color 0.2s, background 0.2s, color 0.2s, opacity 0.2s;
+      }
+      .wu-chip i { font-style: normal; color: var(--ink-faint); }
+      .wu-chip:hover:not(:disabled) { border-color: var(--gold); color: var(--ink); }
+      .wu-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--gold); }
+      .wu-chip[aria-pressed="true"] i { color: var(--gold); opacity: 0.7; }
+      .wu-chip:disabled { opacity: 0.35; cursor: not-allowed; }
+      .wu-status {
+        display: flex; align-items: center; gap: 12px; min-height: 16px;
+        font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--ink-muted);
+      }
+      .wu-status button {
+        background: none; border: 0; padding: 0; cursor: pointer;
+        font: inherit; color: var(--gold); text-decoration: underline; text-underline-offset: 3px;
+      }
+      .wu-card { scroll-margin-top: 76px; }
+      .wu-card.wu-flash { animation: wuflash 1.7s ease; }
+      @keyframes wuflash {
+        0%, 45% { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200, 169, 110, 0.28); }
+        100% { box-shadow: 0 0 0 3px rgba(200, 169, 110, 0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wu-card.wu-flash { animation: none; border-color: var(--gold); }
+      }
+      /* palette: content results */
+      .isl-grid.one { grid-template-columns: 1fr; }
+      .isl-mk { background: rgba(200, 169, 110, 0.3); color: inherit; border-radius: 2px; padding: 0 1px; }
     </style>
   </head>
   <body>
@@ -2339,13 +2400,13 @@
         <button type="button" class="isl-pill" id="islBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="islPanel" aria-label="Jump to section">
           <span class="g">&gt;_</span><span class="isl-path"><span class="isl-host">0x7f3a@</span>~/<b id="islCur">home</b></span><i class="caret"></i><kbd>/</kbd>
         </button>
-        <div class="isl-q"><span class="g">$ cd</span>
-          <input id="islIn" type="text" role="combobox" aria-expanded="false" aria-controls="islList" aria-autocomplete="list" aria-label="Jump to section" placeholder="type a section name" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <div class="isl-q"><span class="g">$ find</span>
+          <input id="islIn" type="text" role="combobox" aria-expanded="false" aria-controls="islList" aria-autocomplete="list" aria-label="Search sections and writeups" placeholder="sections, or search writeups (docker, xxe...)" autocomplete="off" autocapitalize="off" spellcheck="false" />
           <button type="button" class="isl-x" id="islX" aria-label="Close">esc</button>
         </div>
       </div>
       <div class="isl-panel" id="islPanel" inert><div class="isl-in">
-        <div id="islList" role="listbox" aria-label="Sections"></div>
+        <div id="islList" role="listbox" aria-label="Results"></div>
         <div class="isl-foot"><span>↑↓ move</span><span>enter open</span><span>esc close</span></div>
       </div></div>
     </div>
@@ -2547,6 +2608,17 @@
               <path d="M13 2L4 14h7l-1 8 10-13h-7l0-7z" fill="var(--ink)" />
             </svg>
           </div>
+          <a
+            class="social-btn"
+            href="mailto:pochsereywath_0x7f3a@proton.me"
+            aria-label="Email: pochsereywath_0x7f3a@proton.me"
+            title="Email: pochsereywath_0x7f3a@proton.me"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+              <path d="M3.5 7.5l8.5 6.2 8.5-6.2" />
+            </svg>
+          </a>
         </div>
 
         <div class="terminal">
@@ -2584,7 +2656,20 @@
       <section class="view" id="view-writeups" hidden>
         <h2 class="view-title">Writeups</h2>
         <p class="view-sub">TryHackMe King of the Hill writeups.</p>
+        <div class="wu-tools" id="wu-tools">
+          <div class="wu-search">
+            <span class="wu-prompt" aria-hidden="true">$ grep</span>
+            <input id="wu-q" type="text" aria-label="Search writeups" placeholder="title, description or tag" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <button type="button" class="wu-clear" id="wu-clear" aria-label="Clear search" hidden>&times;</button>
+          </div>
+          <div class="wu-chips" id="wu-chips" role="group" aria-label="Filter by tag"></div>
+          <div class="wu-status" aria-live="polite">
+            <span id="wu-count"></span>
+            <button type="button" id="wu-reset" hidden>clear filters</button>
+          </div>
+        </div>
         <div class="entries" id="list-writeups"></div>
+        <div class="empty" id="wu-none" hidden>$ grep: no writeups match. Try fewer tags or a shorter search.</div>
         <button class="back" data-go="home">&lt; back to profile</button>
       </section>
 
@@ -4598,6 +4683,148 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
         WRITEUPS,
         "$ ls writeups/  ->  KoTH writeups.",
       );
+
+      /* ════════ WRITEUP SEARCH & FILTER ════════
+         A view over WRITEUPS: free-text search (title + description + tags,
+         every word must match) plus tag chips (AND). window.__wuSearch is
+         shared with the command palette so both rank results the same way. */
+      (function wuFilter() {
+        const cards = Array.from(document.querySelectorAll("#list-writeups .wu-card"));
+        const qIn = document.getElementById("wu-q");
+        if (!cards.length || !qIn) return;
+        const clr = document.getElementById("wu-clear");
+        const chipsEl = document.getElementById("wu-chips");
+        const countEl = document.getElementById("wu-count");
+        const resetBtn = document.getElementById("wu-reset");
+        const none = document.getElementById("wu-none");
+
+        const tagsOf = (it) => it.tags || [];
+        const hay = WRITEUPS.map((it) =>
+          (it.title + " " + (it.desc || "") + " " + tagsOf(it).join(" ")).toLowerCase(),
+        );
+        const titleL = WRITEUPS.map((it) => it.title.toLowerCase());
+        const tagL = WRITEUPS.map((it) => tagsOf(it).join(" ").toLowerCase());
+        const termsOf = (q) => q.toLowerCase().split(/\s+/).filter(Boolean);
+
+        /* 0 = no match; title hits outrank tag hits outrank description hits */
+        function score(i, terms) {
+          let sc = 0;
+          for (const t of terms) {
+            if (!hay[i].includes(t)) return 0;
+            sc += 1 + (tagL[i].includes(t) ? 2 : 0) + (titleL[i].includes(t) ? 4 : 0);
+          }
+          return sc;
+        }
+
+        window.__wuSearch = function (q) {
+          const terms = termsOf(q);
+          if (!terms.length) return [];
+          return WRITEUPS.map((it, i) => ({ i, it, sc: score(i, terms) }))
+            .filter((r) => r.sc > 0)
+            .sort((a, b) => b.sc - a.sc || a.i - b.i)
+            .map(({ i, it }) => {
+              let snip = "";
+              const t = terms.find((x) => !titleL[i].includes(x) && !tagL[i].includes(x));
+              if (t) {
+                const d = it.desc || "";
+                const k = d.toLowerCase().indexOf(t);
+                if (k >= 0) {
+                  const a = Math.max(0, k - 28), b = Math.min(d.length, k + t.length + 44);
+                  snip = (a ? "\u2026" : "") + d.slice(a, b).replace(/\s+/g, " ") + (b < d.length ? "\u2026" : "");
+                }
+              }
+              return { i, it, snip };
+            });
+        };
+
+        /* chips: most-used tags first, stable order (counts change, positions don't) */
+        const freq = new Map();
+        WRITEUPS.forEach((it) => tagsOf(it).forEach((t) => freq.set(t, (freq.get(t) || 0) + 1)));
+        const sel = new Set();
+        const chips = [...freq.keys()]
+          .sort((a, b) => freq.get(b) - freq.get(a) || a.localeCompare(b))
+          .map((tag) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "wu-chip";
+            btn.append(document.createTextNode(tag + " "));
+            const cnt = document.createElement("i");
+            btn.appendChild(cnt);
+            btn.addEventListener("click", () => {
+              sel.has(tag) ? sel.delete(tag) : sel.add(tag);
+              apply();
+            });
+            chipsEl.appendChild(btn);
+            return { btn, tag, cnt };
+          });
+
+        const matches = (i, terms, tags) =>
+          (!terms.length || score(i, terms) > 0) && [...tags].every((t) => tagsOf(WRITEUPS[i]).includes(t));
+
+        function apply() {
+          const terms = termsOf(qIn.value);
+          let n = 0;
+          cards.forEach((c) => {
+            const ok = matches(+c.dataset.i, terms, sel);
+            c.hidden = !ok;
+            if (ok) n++;
+          });
+          /* each chip shows how many results you'd get if it were on; 0 -> disabled */
+          chips.forEach(({ btn, tag, cnt }) => {
+            const on = sel.has(tag);
+            const next = on ? sel : new Set([...sel, tag]);
+            let c = 0;
+            for (let i = 0; i < WRITEUPS.length; i++) if (matches(i, terms, next)) c++;
+            btn.setAttribute("aria-pressed", String(on));
+            btn.disabled = !on && c === 0;
+            cnt.textContent = c;
+          });
+          const filtered = !!(terms.length || sel.size);
+          countEl.textContent = filtered
+            ? n + " of " + WRITEUPS.length + " writeups"
+            : WRITEUPS.length + " writeups";
+          resetBtn.hidden = !filtered;
+          clr.hidden = !qIn.value;
+          none.hidden = n > 0;
+        }
+
+        function clearAll() {
+          qIn.value = "";
+          sel.clear();
+          apply();
+        }
+
+        qIn.addEventListener("input", apply);
+        qIn.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && qIn.value) { e.preventDefault(); qIn.value = ""; apply(); }
+        });
+        clr.addEventListener("click", () => { qIn.value = ""; apply(); qIn.focus(); });
+        resetBtn.addEventListener("click", clearAll);
+
+        /* jump-to-writeup: used by the palette (sets __wuPending) and by show() */
+        window.__wuPending = null;
+        function focusPending() {
+          const i = window.__wuPending;
+          if (i == null) return;
+          window.__wuPending = null;
+          const card = cards.find((c) => +c.dataset.i === i);
+          if (!card) return;
+          if (card.hidden) clearAll();
+          card.classList.add("open");
+          const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+          card.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+          const head = card.querySelector(".wu-head");
+          if (head) head.focus({ preventScroll: true });
+          card.classList.remove("wu-flash");
+          void card.offsetWidth;
+          card.classList.add("wu-flash");
+          setTimeout(() => card.classList.remove("wu-flash"), 1800);
+        }
+        window.__wuShown = focusPending;
+        window.__wuFocus = focusPending;
+
+        apply();
+      })();
       renderList("list-achievements", ACHIEVEMENTS, "No achievements yet.");
       function renderStack(id, groups) {
         const root = document.getElementById(id);
@@ -5282,9 +5509,10 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
         const grid = document.createElement("div");
         grid.className = "wu-grid";
 
-        items.forEach((it) => {
+        items.forEach((it, idx) => {
           const card = document.createElement("div");
           card.className = "wu-card";
+          card.dataset.i = idx;
 
           const head = document.createElement("button");
           head.type = "button";
@@ -7757,6 +7985,7 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
               name === "attackpath",
           );
         document.getElementById("tagline").textContent = TAGLINES[name];
+        if (name === "writeups" && window.__wuShown) window.__wuShown();
         if (name === "timeline" && window.__tlReplay) window.__tlReplay();
         if (name === "skills" && window.__skillsAnimate)
           window.__skillsAnimate();
@@ -8651,10 +8880,24 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
           if (a) { a.classList.add("on"); inp.setAttribute("aria-activedescendant", a.id); a.scrollIntoView({ block: "nearest" }); }
           else inp.removeAttribute("aria-activedescendant");
         }
+        /* wrap each matched term in <mark>; text is set via nodes, never innerHTML */
+        function hl(text, terms) {
+          const frag = document.createDocumentFragment();
+          if (!terms.length) { frag.append(text); return frag; }
+          const re = new RegExp("(" + terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "ig");
+          text.split(re).forEach((p, i) => {
+            if (!p) return;
+            if (i % 2) { const m = document.createElement("mark"); m.className = "isl-mk"; m.textContent = p; frag.append(m); }
+            else frag.append(p);
+          });
+          return frag;
+        }
         function render(q) {
           q = q.trim().toLowerCase(); list.textContent = ""; vis = [];
+          const terms = q.split(/\s+/).filter(Boolean);
           const m = items.filter((it) => !q || (it.label + " " + it.id + " " + it.desc + " " + it.g).toLowerCase().includes(q));
-          const groups = q ? [["matches", m]] : [["", [items[0]]]].concat(G.map(([g]) => [g, items.filter((i) => i.g === g)]));
+          const wu = q && window.__wuSearch ? window.__wuSearch(q) : [];
+          const groups = q ? [[wu.length ? "sections" : "matches", m]] : [["", [items[0]]]].concat(G.map(([g]) => [g, items.filter((i) => i.g === g)]));
           groups.forEach(([g, arr]) => {
             if (!arr.length) return;
             if (g) { const h = document.createElement("div"); h.className = "isl-gh"; h.textContent = g; list.append(h); }
@@ -8668,7 +8911,24 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
             });
             list.append(grid);
           });
-          if (!vis.length) { const d = document.createElement("div"); d.className = "isl-empty"; d.textContent = "No section matches “" + q + "”. Try projects, skills or terminal."; list.append(d); }
+          /* content results: writeups matched on title, tags and description */
+          if (wu.length) {
+            const h = document.createElement("div"); h.className = "isl-gh"; h.textContent = "writeups"; list.append(h);
+            const grid = document.createElement("div"); grid.className = "isl-grid one";
+            wu.forEach(({ i, it, snip }) => {
+              const a = document.createElement("a");
+              a.href = "#writeups"; a.id = "isl-wu-" + i; a.className = "isl-it"; a.setAttribute("role","option");
+              a.dataset.wu = i;
+              const hx = document.createElement("span"); hx.className = "hx"; hx.textContent = "wu";
+              const nm = document.createElement("span"); nm.className = "nm"; nm.append(hl(it.title, terms));
+              const ds = document.createElement("span"); ds.className = "ds";
+              ds.append(hl(snip || (it.tags || []).join(" \u00B7 "), terms));
+              a.append(hx, nm, ds);
+              vis.push(a); grid.append(a);
+            });
+            list.append(grid);
+          }
+          if (!vis.length) { const d = document.createElement("div"); d.className = "isl-empty"; d.textContent = "Nothing matches “" + q + "”. Try docker, xxe, projects or skills."; list.append(d); }
           setAct(0);
         }
         function openIsl(from) {
@@ -8689,7 +8949,16 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
         xb.addEventListener("click", () => closeIsl(true));
         scrim.addEventListener("click", () => closeIsl(true));
         inp.addEventListener("input", () => render(inp.value));
-        list.addEventListener("click", (e) => { if (e.target.closest("a")) closeIsl(false); });
+        list.addEventListener("click", (e) => {
+          const a = e.target.closest("a"); if (!a) return;
+          closeIsl(false);
+          if (a.dataset.wu !== undefined) {
+            /* picked a writeup: remember it; show() opens it after the route change.
+               Already on #writeups -> no hashchange will fire, so jump right now. */
+            window.__wuPending = +a.dataset.wu;
+            if (cur === "writeups" && window.__wuFocus) window.__wuFocus();
+          }
+        });
         list.addEventListener("pointermove", (e) => { const a = e.target.closest("a"); if (a && vis.indexOf(a) !== act) setAct(vis.indexOf(a)); });
         inp.addEventListener("keydown", (e) => {
           if (e.key === "ArrowDown") { e.preventDefault(); setAct(act + 1); }
