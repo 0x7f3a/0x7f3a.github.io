@@ -8295,7 +8295,7 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, var(--c-m1, #fff3c4), var(--c-m2, #e6c068) 60%, var(--c-m3, #b8893a));
     box-shadow: 0 0 12px 3px rgba(var(--c-glow, 230, 192, 104), calc(0.5 * var(--c-gl, 1)));
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s;
   }
   html:not([data-theme="dark"]) #c-dot b {
     box-shadow: 0 0 0 1px rgba(14, 14, 15, 0.3), 0 0 10px 2px rgba(var(--c-glow, 200, 169, 110), calc(0.45 * var(--c-gl, 1)));
@@ -8309,7 +8309,7 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
     border: 1px solid var(--c-ring);
     border-radius: 50%;
     opacity: 0.75;
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
   }
 
   /* torii: one flat colour, thin strokes, drawn on like a brush stroke */
@@ -8325,13 +8325,13 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
     stroke-linecap: round;
     stroke-linejoin: round;
     transform: scale(0.9);
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
   html[data-theme="dark"] #c-dot svg { filter: drop-shadow(0 0 4px rgba(var(--c-glow, 200, 169, 110), calc(0.35 * var(--c-gl, 1)))); }
   #c-dot svg path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset 0.12s ease-in, stroke 0.2s, transform 0.2s;
+    transition: stroke-dashoffset 0.1s ease-in, stroke 0.12s, transform 0.12s;
   }
   #c-dot .p  { stroke-width: 2.3; }   /* pillars */
   #c-dot .k  { stroke-width: 2.8; }   /* kasagi, the top beam */
@@ -8343,11 +8343,11 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
   /* hover on a link: moon shrinks into the gate, ring drifts away, torii draws on (top beam first, then down) */
   .c-link #c-dot b { transform: scale(0.6); box-shadow: 0 0 10px 3px rgba(var(--c-glow, 230, 192, 104), calc(0.6 * var(--c-gl, 1))); }
   .c-link #c-dot svg { transform: none; }
-  .c-link #c-dot svg path { stroke-dashoffset: 0; transition: stroke-dashoffset calc(0.38s * var(--c-draw, 1)) cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s, transform 0.2s; }
+  .c-link #c-dot svg path { stroke-dashoffset: 0; transition: stroke-dashoffset calc(0.2s * var(--c-draw, 1)) cubic-bezier(0.22, 1, 0.36, 1), stroke 0.12s, transform 0.12s; }
   .c-link #c-dot .k { transition-delay: 0s; }
-  .c-link #c-dot .s { transition-delay: calc(0.06s * var(--c-draw, 1)); }
-  .c-link #c-dot .p { transition-delay: calc(0.1s * var(--c-draw, 1)); }
-  .c-link #c-dot .n { transition-delay: calc(0.18s * var(--c-draw, 1)); }
+  .c-link #c-dot .s { transition-delay: calc(0.03s * var(--c-draw, 1)); }
+  .c-link #c-dot .p { transition-delay: calc(0.05s * var(--c-draw, 1)); }
+  .c-link #c-dot .n { transition-delay: calc(0.09s * var(--c-draw, 1)); }
   .c-link #c-ring i { opacity: 0; transform: scale(1.5); }
 
   /* press: gate brightens, the top beam settles down, moon dims a touch */
@@ -8433,7 +8433,7 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
     const block = mk("c-block");
 
     /* ── user settings (edited on the #cursor page, saved in localStorage) ── */
-    const DEFAULTS = { follow: 1, size: 1, draw: 1, glow: 1, color: "gold", ring: true, torii: true, caret: true };
+    const DEFAULTS = { follow: 3, size: 1, draw: 1, glow: 1, color: "gold", ring: true, torii: true, caret: true };
     const PALETTE = {
       gold:      { name: "Gold",      sw: "#c8a96e" },
       jade:      { name: "Jade",      sw: "#3f9b7a", ring: "#3f9b7a", hi: "#7fd6b4", m: ["#d9fff0", "#6fd4aa", "#2f8a69"], glow: "111, 212, 170" },
