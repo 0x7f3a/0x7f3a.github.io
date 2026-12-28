@@ -3547,7 +3547,49 @@
         padding: 0 1px;
       }
     </style>
-  </head>
+  <style id="hypr-style">
+.hypr-switch{display:flex;align-items:center;gap:10px;margin:0 0 1.5rem;padding:8px 12px;border:1px solid var(--border);border-radius:99px;background:var(--surface-alt);color:var(--ink);font:500 12px "JetBrains Mono",monospace;cursor:pointer}
+.hypr-switch i{width:30px;height:16px;border-radius:99px;background:var(--ink-faint);position:relative}
+.hypr-switch i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .2s}
+.hypr-switch[aria-checked="true"] i{background:#c8a96e}
+.hypr-switch[aria-checked="true"] i::after{left:16px}
+.hypr-bar{display:none}
+
+html[data-hypr][data-hypr]{--ink:#f1e9d8;--ink-muted:#b9ad94;--ink-faint:#6f6754;--surface:#0b0a09;--surface-alt:#12100d;--border:#c8a96e40;--accent:#1c1812;--accent-hover:#2a2418;--gold:#c8a96e;--radius:2px;--nv-bg:#0b0a09;--nv-ink:#f1e9d8;--nv-dim:#8f8570;--nv-line:#c8a96e55}
+html[data-hypr][data-hypr] body{padding:64px 12px 68px}
+html[data-hypr][data-hypr] body::before,html[data-hypr] .plexus,html[data-hypr] .theme-btn,html[data-hypr][data-hypr] .card::before,html[data-hypr][data-hypr] .card::after{display:none}
+
+/* windows: gaps, rounding, blur, gradient border on the focused one */
+html[data-hypr][data-hypr] .card:has(#view-home[hidden]),
+html[data-hypr] #view-home>:is(.profile,.socials,.terminal){border:1px solid transparent;border-radius:2px;background:linear-gradient(#0b0a09c7,#0b0a09c7) padding-box,linear-gradient(#c8a96e40,#c8a96e40) border-box;backdrop-filter:blur(14px);box-shadow:none}
+html[data-hypr][data-hypr] .card:has(#view-home[hidden]){max-width:1100px;padding:1.75rem}
+html[data-hypr][data-hypr] .card:has(#view-home:not([hidden])){max-width:1100px;padding:0;background:none;border:0;box-shadow:none}
+html[data-hypr] .card:has(#view-home:not([hidden]))>:is(.brand,.divider,.footer){display:none}
+html[data-hypr] #view-home:not([hidden]){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:12px}
+html[data-hypr] #view-home>*{margin:0;min-width:0}
+html[data-hypr] #view-home>.profile{padding:1.5rem;grid-area:1/1;flex-direction:column;text-align:center}
+html[data-hypr] #view-home>.socials{padding:1.25rem;grid-area:2/1;justify-content:center;align-content:center}
+html[data-hypr] #view-home>.terminal{padding:1.5rem;grid-area:1/2/3/3;font-size:13px;line-height:1.9;color:#f1e9d8}
+html[data-hypr] .terminal .prompt{color:#c8a96e}
+html[data-hypr] .terminal .cmd{color:#e8c98e}
+html[data-hypr] .terminal .out{color:#f1e9d8}
+html[data-hypr][data-hypr] .card:has(#view-home[hidden]),
+html[data-hypr] #view-home>:is(.profile,.socials,.terminal):hover,
+html[data-hypr] #view-home:not(:has(>:hover))>.terminal{background:linear-gradient(#0b0a09e0,#0b0a09e0) padding-box,linear-gradient(#c8a96ea6,#c8a96ea6) border-box}
+
+/* waybar */
+html[data-hypr] .hypr-bar{display:flex;position:fixed;z-index:70;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));gap:8px;align-items:center;justify-content:space-between;font:500 12px "JetBrains Mono",monospace;color:#f1e9d8}
+.hypr-bar>*{background:#0b0a09ee;border-radius:2px;padding:5px 8px;height:38px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.hypr-bar>*{border:1px solid #c8a96e40}
+.hypr-ws{overflow-x:auto;min-width:0}
+.hypr-ws a{color:#8f8570;text-decoration:none;padding:6px 9px;border-radius:2px}
+.hypr-ws a[aria-current]{color:#c8a96e;box-shadow:inset 0 -1px #c8a96e}
+html[data-hypr] .hypr-bar .hypr-switch{margin:0;border:0;background:#0b0a09ee;color:#f1e9d8}
+
+@media(max-width:700px){html[data-hypr] #view-home:not([hidden]){display:flex;flex-direction:column}.hypr-clock{display:none!important}}
+@media(prefers-reduced-motion:reduce){html[data-hypr] *{animation:none!important}}
+</style>
+</head>
   <body>
     <div class="nv-scrim" id="nvScrim"></div>
     <div class="isl" id="isl">
@@ -3906,7 +3948,10 @@
       <!-- ───────── BLOGS ───────── -->
       <section class="view" id="view-blogs" hidden>
         <h2 class="view-title">Blogs</h2>
-        <p class="view-sub">Notes from the lab &mdash; exploits, internals, whatever broke this week.</p>
+        <p class="view-sub">
+          Notes from the lab &mdash; exploits, internals, whatever broke this
+          week.
+        </p>
         <div class="entries" id="list-blogs"></div>
         <button class="back" data-go="home">&lt; back to profile</button>
       </section>
@@ -5515,7 +5560,8 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
          rendered in order inside the card body. */
       const BLOGS = [
         {
-          title: "Stack Buffer Overflow \u2014 Finding the Return Address Offset",
+          title:
+            "Stack Buffer Overflow \u2014 Finding the Return Address Offset",
           desc: "Found a stack-based buffer overflow in a vulnerable `vuln` binary and used GDB to confirm the exact offset needed to control the return address.",
           tags: ["Pwn", "GDB", "Buffer Overflow"],
           blocks: [
@@ -5597,7 +5643,8 @@ rip            0x4011bc            0x4011bc <vuln+44>
           ],
         },
         {
-          title: "DirtyFrag \u2014 Race-Condition Page Cache Write to Root (CVE-2026-43284)",
+          title:
+            "DirtyFrag \u2014 Race-Condition Page Cache Write to Root (CVE-2026-43284)",
           desc: "A race in the kernel's IPsec UDP-encapsulation replay-window handling lets an unprivileged process splice attacker-controlled bytes into the page cache backing another file. Used it to patch a 192-byte root shell straight over /usr/bin/su.",
           tags: ["Kernel", "LPE", "Race Condition", "CVE-2026-43284"],
           blocks: [
@@ -5633,7 +5680,7 @@ rip            0x4011bc            0x4011bc <vuln+44>
 PT_LOAD covers 0xb8 bytes (the actual content) at vaddr 0x400000 R+X.`,
             },
             {
-              p: "Setting TERM in the new shell's environment is just cleanup \u2014 it silences the \"tput: No value for $TERM\" / \"test: : integer expected\" noise that'd otherwise spam the prompt.",
+              p: 'Setting TERM in the new shell\'s environment is just cleanup \u2014 it silences the "tput: No value for $TERM" / "test: : integer expected" noise that\'d otherwise spam the prompt.',
             },
             { h: "Triggering it" },
             {
@@ -5670,7 +5717,8 @@ root@dirtyfrag:~# ls`,
           ],
         },
         {
-          title: "Fragnesia \u2014 Verifying a Byte-Flip Write Primitive over espintcp Splice (CVE-2026-46300)",
+          title:
+            "Fragnesia \u2014 Verifying a Byte-Flip Write Primitive over espintcp Splice (CVE-2026-46300)",
           desc: "A sibling bug to DirtyFrag in the same espintcp/NAT-T splice path: instead of racing a single whole-file overwrite, Fragnesia lets you flip arbitrary individual bytes in the page cache one at a time. This post is the verification harness that proves the primitive is reliable before it gets used to hand-patch a target binary.",
           tags: ["Kernel", "LPE", "Race Condition", "CVE-2026-46300"],
           blocks: [
@@ -7496,7 +7544,7 @@ sender_status=0 receiver_status=0
           "/etc": {
             hostname: HOST,
             "os-release":
-              'NAME="PenguinOS"\nVERSION="1.0 (Arctic)"\nID=penguinos\nID_LIKE=debian\nPRETTY_NAME="PenguinOS 1.0 (Arctic)"',
+              'NAME="PenguinOS"\nVERSION="1.0 (Angkor)"\nID=penguinos\nID_LIKE=debian\nPRETTY_NAME="PenguinOS 1.0 (Angkor)"',
           },
         };
 
@@ -7728,15 +7776,15 @@ sender_status=0 receiver_status=0
           const user = root ? "root" : USER,
             title = user + "@" + HOST;
           const rows = [
-            ["OS", 'PenguinOS 1.0 "Arctic" x86_64'],
-            ["Host", "Antarctic Station Node (rev 7)"],
+            ["OS", 'PenguinOS 1.0 "Angkor" x86_64'],
+            ["Host", "Bayon Station Node (rev 7)"],
             ["Kernel", "Linux 6.8.0-penguin"],
             ["Uptime", "12 days, 4 hours, 37 mins"],
             ["Packages", "1337 (dpkg), 24 (flatpak)"],
             ["Shell", "bash 5.2.21"],
             ["Display (eDP-1)", "1920x1080 @ 60 Hz"],
-            ["DE", "Glacier 3.4"],
-            ["WM", "Iceberg (Wayland)"],
+            ["DE", "Apsara 3.4"],
+            ["WM", "Naga (Wayland)"],
             ["Terminal", "ptty 0.9.2"],
             ["CPU", "AMD Ryzen 7 5800X (16) @ 4.85 GHz"],
             ["GPU", "NVIDIA GeForce RTX 3060 [Discrete]"],
@@ -9125,7 +9173,7 @@ sender_status=0 receiver_status=0
           inp.value = "";
           out.textContent = "";
           print(
-            "Welcome to PenguinOS 1.0 (Arctic) (GNU/Linux 6.8.0-penguin x86_64)",
+            "Welcome to PenguinOS 1.0 (Angkor) (GNU/Linux 6.8.0-penguin x86_64)",
           );
           print(" * Type 'help' for a list of commands.");
           print(" * Try: fastfetch, whoami, sudo su\n");
@@ -9569,9 +9617,9 @@ sender_status=0 receiver_status=0
         function settingsBody() {
           const b = el("div", "os-set");
           b.append(
-            el("p", null, "PenguinOS 1.0 (Arctic)"),
-            el("p", null, "kernel: 0x7f3a-arctic"),
-            el("p", null, "session: operator@antarctic-station"),
+            el("p", null, "PenguinOS 1.0 (Angkor)"),
+            el("p", null, "kernel: 0x7f3a-angkor"),
+            el("p", null, "session: operator@bayon-station"),
           );
           const t = el("button", "os-btn", "Toggle light / dark");
           t.type = "button";
@@ -10041,10 +10089,10 @@ sender_status=0 receiver_status=0
 
         const logEl = document.getElementById("bootLog");
         const LINES = [
-          "Starting PenguinOS 1.0 (Arctic)...",
+          "Starting PenguinOS 1.0 (Angkor)...",
           "Mounting /home/0x7f3a...",
           "Loading modules: pwn, privesc, redteam...",
-          "Establishing uplink to Antarctic Station Node...",
+          "Establishing uplink to Bayon Station Node...",
           "Decrypting profile.dat...",
           "Authenticating operator: 0x7f3a...",
           "Welcome, 0x7f3a.",
@@ -10098,7 +10146,7 @@ sender_status=0 receiver_status=0
       <section class="rail-panel">
         <div class="rail-head">
           <span><span class="rail-dot"></span><b>sys.monitor</b></span
-          ><i>antarctic-node</i>
+          ><i>bayon-node</i>
         </div>
         <div class="mon">
           <div class="mon-row" data-m="cpu">
@@ -11439,7 +11487,8 @@ sender_status=0 receiver_status=0
               "bl",
               b.title,
               b.desc + " " + (b.tags || []).join(" "),
-              () => byText("#list-blogs .bl-head h3", b.title)?.closest(".bl-card"),
+              () =>
+                byText("#list-blogs .bl-head h3", b.title)?.closest(".bl-card"),
             ),
           );
           ACHIEVEMENTS.forEach((a) =>
@@ -11766,5 +11815,51 @@ sender_status=0 receiver_status=0
           document.fonts.ready.then(measure);
       })();
     </script>
-  </body>
+  <script>
+(function hyprMode(){
+  const root=document.documentElement, home=document.getElementById("view-home");
+  const sw=document.createElement("button");
+  sw.type="button"; sw.className="hypr-switch"; sw.setAttribute("role","switch");
+  sw.innerHTML="<i aria-hidden='true'></i>Hyperland mode";
+  const bar=document.createElement("div");
+  bar.className="hypr-bar";
+  bar.innerHTML="<nav class='hypr-ws' aria-label='Workspaces'></nav><div class='hypr-clock'></div>";
+  const ws=bar.firstChild, clock=bar.lastChild;
+  const views=[...document.querySelectorAll("section.view")];
+  views.forEach((v,i)=>{
+    const a=document.createElement("a"), n=v.id.slice(5);
+    a.href="#"+n; a.textContent="一二三四五六七八九十"[i]||i+1; a.title=n; a.setAttribute("aria-label",n);
+    ws.append(a);
+  });
+  function mark(){
+    views.forEach((v,i)=>v.hidden?ws.children[i].removeAttribute("aria-current"):ws.children[i].setAttribute("aria-current","page"));
+  }
+  const mo=new MutationObserver(mark);
+  views.forEach(v=>mo.observe(v,{attributes:true,attributeFilter:["hidden"]}));
+  const tick=()=>clock.textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  tick(); setInterval(tick,10000);
+  document.body.append(bar);
+  function apply(on){
+    root.toggleAttribute("data-hypr",on);
+    let theme=null;
+    try{theme=localStorage.getItem("theme")}catch(e){}
+    root.toggleAttribute("data-theme",false);
+    if(on||theme==="dark") root.setAttribute("data-theme","dark");
+    requestAnimationFrame(()=>dispatchEvent(new Event("resize")));
+    sw.setAttribute("aria-checked",on);
+    if(on) bar.append(sw); else home.prepend(sw);
+    mark();
+  }
+  sw.addEventListener("click",()=>{
+    const on=!root.hasAttribute("data-hypr");
+    apply(on);
+    sw.focus({preventScroll:true});
+    try{localStorage.setItem("hypr",on?"1":"0")}catch(e){}
+  });
+  let saved=false;
+  try{saved=localStorage.getItem("hypr")==="1"}catch(e){}
+  apply(saved);
+})();
+</script>
+</body>
 </html>
