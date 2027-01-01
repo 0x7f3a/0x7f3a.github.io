@@ -3762,7 +3762,7 @@ html[data-hypr] .hypr-bar .hypr-switch{margin:0;border:0;background:#0b0a09ee;co
             <div class="real-name">0x7f3a@arch:~# ./explore --ring 0</div>
             <div class="role-tag">
               <span class="dot"></span>Red Teamer / Pwn+RE Practitioner /
-              PrivEsc Specialist / Linux + Windows Rootkit Researcher
+              PrivEsc Specialist / Linux + Windows Rootkit Researcher / Sometimes I hunt c2 + malware infra for fun xD
             </div>
           </div>
         </div>
@@ -4391,7 +4391,7 @@ html[data-hypr] .hypr-bar .hypr-switch{margin:0;border:0;background:#0b0a09ee;co
       </section>
 
       <div class="disclaimer">
-        # writeups = THM KoTH boxes, blogs = my own lab. test your own stuff,
+        # writeups = THM KoTH boxes, blogs = my own lab + passive research about malware infra and more. test your own stuff,
         not someone else's.
       </div>
 
@@ -5559,6 +5559,30 @@ Welcome to Ubuntu 20.04.2 LTS (GNU/Linux 5.4.0-1037-aws x86_64)
            { code: "raw terminal / shell text" }
          rendered in order inside the card body. */
       const BLOGS = [
+        {
+          title: "CTI-2027-001: I Clicked a Dot on a Threat Map",
+          desc: "Checking a reported C2 server with Shodan, without touching it.",
+          tags: ["OSINT", "Shodan", "Threat Intel"],
+          blocks: [
+            { p: "It started as idle curiosity. I was browsing OSIRIS, an open-source intelligence map, and clicked a dot in Singapore labelled \u201cReported C2 server\u201d. The card gave an IP address and no malware family." },
+            { h: "The indicators" },
+            { code: "Domain:  admin[.]ayxpg[.]com\nIP:      207[.]2[.]122[.]86\nNetwork: AS216382, Singapore" },
+            { h: "What Shodan showed" },
+            { p: "Shodan crawls the internet and keeps what it sees, so I could read its records instead of visiting the site." },
+            { p: "Port 443 served a page titled \u6d3b\u52a8\u62a5\u540d\u9875 (\u201cevent registration page\u201d), last crawled on 1 January 2027." },
+            { p: "Port 8443 served a page titled DarkSword \u7ba1\u7406\u540e\u53f0 (\u201cDarkSword admin panel\u201d), last crawled on 21 December 2026." },
+            { p: "Both ports used the same Let\u2019s Encrypt certificate for admin[.]ayxpg[.]com, issued on 23 November 2026." },
+            { link: "https://www.shodan.io/host/207.2.122.86", text: "View the Shodan record for this IP" },
+            { p: "An event registration page and a panel calling itself DarkSword, an iOS exploit kit, share one IP and one certificate. That points to the page being a lure, though I haven\u2019t confirmed what it does." },
+            { h: "What I can\u2019t tell you" },
+            { p: "Whether the exploit works, whether anyone was infected, who runs it, or whether the panel is still online. The dot on the map was placed at city level, so it doesn\u2019t show where the machine sits." },
+            { h: "What you should do" },
+            { p: "iPhone users: install the latest update your device offers. DarkSword targeted iOS 18.4 through 18.7." },
+            { p: "Defenders: block the domain and IP, and search your DNS and proxy logs for both." },
+            { p: "Everyone else: don\u2019t visit the server, including through the open-port links on Shodan." },
+            { p: "This IP had already been flagged publicly before I looked into it." },
+          ],
+        },
         {
           title:
             "Stack Buffer Overflow \u2014 Finding the Return Address Offset",
@@ -7384,6 +7408,14 @@ sender_status=0 receiver_status=0
               const p = document.createElement("p");
               p.textContent = b.p;
               body.appendChild(p);
+            } else if (b.link != null) {
+              const l = document.createElement("a");
+              l.href = b.link;
+              l.target = "_blank";
+              l.rel = "noopener noreferrer";
+              l.textContent = b.text;
+              l.style.display = "inline-block";
+              body.appendChild(l);
             } else if (b.code != null) {
               const pre = document.createElement("pre");
               pre.className = "bl-code";
